@@ -5,17 +5,18 @@
 #   ./install.sh --yes         same, answer "yes" to every step (OS still auto-detected)
 #   ./install.sh --links-only  only link configs into ~/.config (old default behaviour)
 #   ./install.sh --dry-run     show what would run, change nothing
+#   ./install.sh --uninstall   remove the config links and restore your backups
 #
 # Run as your normal user (not root); it asks for sudo/doas when needed.
 set -e
 DOT=$(cd "$(dirname "$0")" && pwd)
 STAMP=$(date +%Y%m%d-%H%M%S)
-YES=0; DRY=0; LINKS_ONLY=0
+YES=0; DRY=0; LINKS_ONLY=0; UNINSTALL=0
 for a in "$@"; do
   case "$a" in
-    --yes|-y) YES=1 ;; --dry-run|-n) DRY=1 ;; --links-only) LINKS_ONLY=1 ;;
+    --yes|-y) YES=1 ;; --dry-run|-n) DRY=1 ;; --links-only) LINKS_ONLY=1 ;; --uninstall) UNINSTALL=1 ;;
     --packages) ;;   # old flag: packages are now an interactive step
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -35,6 +36,21 @@ pkgs() { grep -v '^#' "$1" | tr '\n' ' '; }                      # package list 
 aur_pkgs() { sed -n 's/^# AUR: *//p' "$DOT/packages/arch.txt"; }  # "# AUR: a b c" line
 
 [ "$(id -u)" = 0 ] && die "run as your normal user, not root (it uses sudo/doas itself)"
+
+# ---------- uninstall ----------
+if [ $UNINSTALL = 1 ]; then
+  for t in hypr waybar wofi swaync wlogout foot fastfetch btop cava yazi starship.toml; do
+    set -- "$HOME/.config/$t"; [ -L "$1" ] || continue
+    run rm "$1"; echo "removed link: $1"
+    b=$(ls -d "$1".bak-* 2>/dev/null | tail -1); [ -n "$b" ] && { run mv "$b" "$1"; echo "restored: $b"; }
+  done
+  if [ -L "$HOME/.zshrc" ]; then
+    run rm "$HOME/.zshrc"; echo "removed link: ~/.zshrc"
+    b=$(ls -d "$HOME"/.zshrc.bak-* 2>/dev/null | tail -1); [ -n "$b" ] && { run mv "$b" "$HOME/.zshrc"; echo "restored: $b"; }
+  fi
+  say "Configs unlinked. Packages, the login screen and ~/.config/hypr/session.env were left as they are."
+  exit 0
+fi
 
 # ---------- OS selection ----------
 case "$(uname)" in

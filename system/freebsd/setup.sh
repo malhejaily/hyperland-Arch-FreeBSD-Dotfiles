@@ -32,8 +32,10 @@ DOT=$(cd "$(dirname "$0")/../.." && pwd)
 install -m 644 "$DOT/session/hyprland-neon.desktop" /usr/local/etc/ly/wayland-sessions/
 install -m 755 "$DOT/bin/hyprland-session" /usr/local/bin/hyprland-session
 
-# Passwordless doas for wheel (used by the power menu for reboot/shutdown)
-[ -f /usr/local/etc/doas.conf ] || echo 'permit nopass :wheel' > /usr/local/etc/doas.conf
+# doas: wheel may use it with a password; only `shutdown` (power menu reboot/power-off) needs none
+DC=/usr/local/etc/doas.conf
+grep -q '^permit .*:wheel *$' $DC 2>/dev/null || echo 'permit persist :wheel' >> $DC
+grep -q 'cmd shutdown' $DC 2>/dev/null || echo 'permit nopass :wheel as root cmd shutdown' >> $DC
 pw groupmod wheel -m "$U"
 
 echo "System configured. Reboot, then run ./install.sh as $U."
