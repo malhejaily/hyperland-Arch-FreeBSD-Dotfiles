@@ -1,0 +1,131 @@
+// NEON//GRID waybar
+{
+  "layer": "top",
+  "position": "top",
+  "height": 38,
+  "margin-top": 8,
+  "margin-left": 14,
+  "margin-right": 14,
+  "spacing": 6,
+
+  "modules-left":   ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock", "custom/weather"],
+  "modules-right":  ["cpu", "memory", "custom/cputemp", "custom/gputemp", "custom/net", "pulseaudio", "tray", "custom/notifications", "custom/power"],
+
+  "custom/launcher": {
+    "format": "󰣇",
+    "tooltip-format": "Launch (SUPER+Space)",
+    "on-click": "wofi --show drun",
+    "on-click-right": "~/.config/hypr/scripts/keybinds.sh"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "", "2": "󰈹", "3": "", "4": "󰝚", "5": "󰭹",
+      "urgent": "", "default": ""
+    },
+    "persistent-workspaces": { "*": 5 },
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({workspace = \"e+1\"})'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({workspace = \"e-1\"})'"
+  },
+
+  "hyprland/window": {
+    "format": "▶ {}",
+    "max-length": 48,
+    "separate-outputs": true
+  },
+
+  "clock": {
+    "format": "󰥔  {:%H:%M}",
+    "format-alt": "󰃭  {:%a %d %b %Y}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months":   "<span color='#00e5ff'><b>{}</b></span>",
+        "days":     "<span color='#c8f7ff'>{}</span>",
+        "weeks":    "<span color='#8a5cff'><b>W{}</b></span>",
+        "weekdays": "<span color='#ff2bd6'><b>{}</b></span>",
+        "today":    "<span color='#39ff88'><b><u>{}</u></b></span>"
+      }
+    },
+    "actions": { "on-scroll-up": "shift_up", "on-scroll-down": "shift_down" }
+  },
+
+  "custom/weather": {
+    "exec": "~/.config/waybar/scripts/weather.sh",
+    "return-type": "json",
+    "interval": 900,
+    "on-click": "foot -T weather -H sh -c 'curl -s wttr.in/$(cat ~/.config/waybar/weather.location 2>/dev/null)?F'"
+  },
+
+  "cpu": {
+    "interval": 2,
+    "format": "  {usage}%",
+    "states": { "warning": 70, "critical": 90 },
+    "on-click": "foot -T btop -e btop"
+  },
+
+  "memory": {
+    "interval": 5,
+    "format": "  {percentage}%",
+    "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used",
+    "states": { "warning": 75, "critical": 90 },
+    "on-click": "foot -T btop -e btop"
+  },
+
+  "custom/cputemp": {
+    "exec": "~/.config/waybar/scripts/cputemp.sh",
+    "return-type": "json",
+    "interval": 5
+  },
+
+  "custom/gputemp": {
+    "exec": "~/.config/waybar/scripts/gputemp.sh",
+    "return-type": "json",
+    "interval": 5
+  },
+
+  "custom/net": {
+    "exec": "~/.config/waybar/scripts/net.sh",
+    "return-type": "json",
+    "interval": 2
+  },
+
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰝟  mute",
+    "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+    "scroll-step": 5,
+    "on-click": "pamixer -t",
+    "on-click-right": "foot -T mixer -e ncpamixer"
+  },
+
+  "tray": { "icon-size": 16, "spacing": 8 },
+
+  "custom/notifications": {
+    "tooltip": false,
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󱅫", "none": "󰂚",
+      "dnd-notification": "󰂛", "dnd-none": "󰂛",
+      "inhibited-notification": "󱅫", "inhibited-none": "󰂚",
+      "dnd-inhibited-notification": "󰂛", "dnd-inhibited-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power menu (SUPER+Esc)",
+    "on-click": "wlogout -b 4 -p layer-shell"
+  }
+}

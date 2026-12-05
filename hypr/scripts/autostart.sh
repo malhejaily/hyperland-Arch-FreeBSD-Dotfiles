@@ -1,0 +1,44 @@
+#!/bin/sh
+# NEON//GRID autostart — runs once when Hyprland starts. Portable FreeBSD/Arch.
+OS=$(uname)
+
+# Share the Wayland env with D-Bus activated services (portals, notifications)
+dbus-update-activation-environment --all 2>/dev/null ||
+  dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE 2>/dev/null
+
+# Audio: FreeBSD uses PulseAudio started per session; Arch uses PipeWire via systemd
+[ "$OS" = FreeBSD ] && pulseaudio --start --exit-idle-time=-1 2>/dev/null
+
+# Dark GTK theme, icons, cursor, fonts
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+gsettings set org.gnome.desktop.interface gtk-theme    'Adwaita-dark'
+gsettings set org.gnome.desktop.interface icon-theme   'Papirus-Dark'
+gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Ice'
+gsettings set org.gnome.desktop.interface font-name    'JetBrainsMono Nerd Font 11'
+hyprctl setcursor Bibata-Modern-Ice 24 >/dev/null 2>&1
+
+# X11 apps render unscaled (xwayland.force_zero_scaling) — size their text via
+# DPI instead. 96 * monitor scale (1.5 -> 144). Override in session.env: XFT_DPI=
+SCALE=$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1')
+printf 'Xft.dpi: %s\nXcursor.size: 24\n' "${XFT_DPI:-$(echo "$SCALE" | awk '{printf "%d", $1*96}')}" | xrdb -merge 2>/dev/null
+
+# Wallpapers: generate the collection once, then restore the last choice
+[ -f "$HOME/.config/hypr/wallpapers/neon-grid.png" ] || "$HOME/.config/hypr/scripts/make-wallpapers.sh"
+"$HOME/.config/hypr/scripts/wallpaper.sh" restore
+waybar &
+swaync &
+hypridle &
+wl-paste --watch cliphist store &
+
+# Tray tools (shown in waybar's tray): Wi-Fi switcher, Bluetooth, USB auto-mount
+command -v nm-applet      >/dev/null && nm-applet --indicator &
+command -v blueman-applet >/dev/null && blueman-applet &
+command -v udiskie        >/dev/null && udiskie --tray &
+
+# Polkit agent (path differs per distro)
+for p in /usr/local/libexec/hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent \
+         /usr/libexec/hyprpolkitagent /usr/lib/hyprpolkitagent; do
+  [ -x "$p" ] && [ ! -d "$p" ] && { "$p" & break; }
+done
+
+sleep 2 && notify-send -i preferences-desktop-display "NEON//GRID ONLINE" "Welcome back, $(id -un). SUPER + / shows keybinds." &
