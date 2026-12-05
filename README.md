@@ -15,7 +15,7 @@ Sci‑fi themed, keyboard‑first Hyprland desktop with terminal tools for daily
 
 ## Install
 ```sh
-git clone https://github.com/malhejaily/hyprland-dotfiles.git ~/dotfiles && cd ~/dotfiles
+git clone https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles.git ~/dotfiles && cd ~/dotfiles
 ./install.sh
 ```
 The installer asks which system you're on (**Arch Linux** or **FreeBSD**, auto-detected), then confirms each step:

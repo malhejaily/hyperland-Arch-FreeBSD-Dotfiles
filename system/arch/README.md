@@ -1,7 +1,7 @@
 # Arch Linux notes
 
 ```sh
-git clone https://github.com/malhejaily/hyprland-dotfiles.git ~/dotfiles && cd ~/dotfiles
+git clone https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles.git ~/dotfiles && cd ~/dotfiles
 ./install.sh        # choose "Arch Linux": pacman + AUR packages, ly login screen, configs
 ```
 
