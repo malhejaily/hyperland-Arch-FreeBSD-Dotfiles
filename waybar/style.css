@@ -24,7 +24,7 @@ tooltip label { color: #c8f7ff; }
 
 /* Every module is a glowing "chip" */
 #custom-launcher, #workspaces, #window, #clock, #custom-weather, #cpu, #memory,
-#custom-cputemp, #custom-gputemp, #custom-net, #pulseaudio, #tray, #custom-notifications, #custom-power {
+#custom-cputemp, #custom-gputemp, #custom-net, #pulseaudio, #custom-updates, #tray, #custom-notifications, #custom-power {
   background: rgba(10, 16, 28, 0.75);
   border: 1px solid rgba(0, 229, 255, 0.25);
   border-radius: 10px;
@@ -76,6 +76,9 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #pulseaudio     { color: #ff2bd6; text-shadow: 0 0 6px rgba(255, 43, 214, 0.7); }
 #pulseaudio.muted { color: #5c7a8a; text-shadow: none; }
 #custom-notifications { color: #ffb000; }
+#custom-updates.updated { color: #5c7a8a; text-shadow: none; }
+#custom-updates.pending { color: #ff2bd6; text-shadow: 0 0 8px rgba(255, 43, 214, 0.9); border-color: rgba(255, 43, 214, 0.6); }
+#custom-updates.error   { color: #5c7a8a; text-shadow: none; }
 #custom-power {
   color: #ff3860;
   margin-right: 6px;

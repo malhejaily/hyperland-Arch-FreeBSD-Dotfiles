@@ -13,4 +13,4 @@ fi
 [ "$1" = plain ] && { echo "${T}°C"; exit 0; }
 CLASS=normal
 [ "$T" != "--" ] && { [ "$T" -ge 70 ] && CLASS=warning; [ "$T" -ge 85 ] && CLASS=critical; }
-printf '{"text":"  %s°C","tooltip":"CPU temperature","class":"%s"}\n' "$T" "$CLASS"
+printf '{"text":"  %s°C","tooltip":"CPU temperature","class":"%s"}\n' "$T" "$CLASS"

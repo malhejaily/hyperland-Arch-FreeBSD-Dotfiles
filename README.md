@@ -28,7 +28,7 @@ a full status bar, and a set of terminal apps for everyday use. One installer se
 |---|---|
 | Window manager | **Hyprland** (Lua config: `hypr/hyprland.lua`) — tiling, animations, blur, scratchpad |
 | Login screen | **ly** (terminal-style login manager), NumLock on at boot |
-| Status bar | **waybar** — workspaces, clock + calendar, weather, CPU, RAM, CPU/GPU temperature, network, volume, tray, notifications, power |
+| Status bar | **waybar** — workspaces, clock + calendar, weather, CPU, RAM, CPU/GPU temperature, network, volume, **pending updates** (click to update), tray, notifications, power |
 | App launcher, clipboard, cheat-sheet | **wofi** |
 | Notifications | **swaync** |
 | Lock, idle, wallpaper | **hyprlock** (locks after 10 min idle), **hypridle**, **hyprpaper** + wallpaper picker with thumbnails |
@@ -230,6 +230,7 @@ Installed packages stay; remove them with `pacman -Rs` / `pkg delete` if you wan
 | “Hyprland (NEON//GRID)” missing at login | Run `./install.sh` and answer yes to step 4; on Arch make sure ly is enabled: `systemctl status ly@tty2` |
 | Games or Steam look tiny / wrong resolution on a 4K screen | Set `STEAM_FORCE_DESKTOPUI_SCALING` in `session.env`; games already render at native resolution |
 | Weather shows `--` | No internet yet, or set your city in `~/.config/waybar/weather.location` |
+| Updates icon shows `?` | The check failed (usually no internet yet); right-click it to check again. On FreeBSD the count uses the last catalogue from `doas pkg update` |
 | GPU temperature shows `--` | Only AMD (amdgpu) and NVIDIA (`nvidia-smi`) are read |
 | A config error banner appears at the top | Check it with `Hyprland --verify-config`; your last edit to `hypr/hyprland.lua` is usually the cause |
 | See logs | Arch: `journalctl --user -b`; Hyprland: `hyprctl rollinglog` |

@@ -194,7 +194,7 @@ hl.window_rule({
 })
 
 -- Small floating utility windows
-for _, cls in ipairs({ "pavucontrol", "org.pulseaudio.pavucontrol", "nwg-look", "imv", "swappy", "hyprland-run" }) do
+for _, cls in ipairs({ "pavucontrol", "org.pulseaudio.pavucontrol", "nwg-look", "imv", "swappy", "hyprland-run", "neongrid-updates" }) do
     hl.window_rule({
         name  = "float-" .. cls,
         match = { class = "^" .. cls .. "$" },
