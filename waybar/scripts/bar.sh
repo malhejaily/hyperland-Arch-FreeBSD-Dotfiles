@@ -1,0 +1,106 @@
+#!/bin/sh
+# NEON//GRID bar layout manager — which icons stay on the bar and which go behind the ◀ arrow.
+#   bar.sh apply            rebuild the bar layout from your choices and reload waybar
+#   bar.sh menu MODULE      right-click menu of one icon: keep on bar / move to hidden (+ its own action)
+#   bar.sh manage           list every icon; pick one to show or hide it, or open "Arrange icons"
+#   bar.sh arrange          drag & drop window to reorder icons and choose which are shown
+#   bar.sh list             module|label|section|hidden(0/1), in the current order (used by arrange)
+# Your choices (not tracked by git), one module name per line in ~/.local/state/neongrid/:
+#   waybar-hidden  icons behind the ◀ arrow      waybar-order  icon order (left to right)
+# The layout is written to ~/.cache/neongrid/waybar-layout.json, which waybar/config.jsonc includes.
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/neongrid/waybar-hidden"
+ORDER="${XDG_STATE_HOME:-$HOME/.local/state}/neongrid/waybar-order"
+LAYOUT="${XDG_CACHE_HOME:-$HOME/.cache}/neongrid/waybar-layout.json"
+mkdir -p "$(dirname "$STATE")" "$(dirname "$LAYOUT")"; touch "$STATE"
+
+# Hover the ◀ arrow (it sits just left of the tray) to slide the hidden icons out.
+# Hideable icons, in bar order: module|label|where it lives when shown|extra menu item|its command
+MODULES='custom/weather|Weather|center||
+group/media|Now playing|center||
+cpu|CPU usage|right||
+memory|RAM usage|right||
+disk|Disk space|right||
+custom/cputemp|CPU temperature|right||
+custom/gputemp|GPU temperature|right||
+custom/net|Network speed|right||
+pulseaudio|Volume|right|󰕾  Open audio mixer|foot -T mixer -e ncpamixer
+custom/devbattery|Device battery|right||
+custom/printq|Print queue|right||
+custom/updates|Updates|right|󰑐  Check for updates now|pkill -RTMIN+8 waybar
+idle_inhibitor|Keep awake|right||
+tray|Tray (Wi-Fi, Bluetooth, USB)|right||
+custom/notifications|Notifications|right|󰂛  Toggle Do Not Disturb|swaync-client -d -sw'
+
+# MODULES lines in the user's saved order; icons not in the order file keep their default spot at the end
+ordered() {
+  { [ -s "$ORDER" ] && while IFS= read -r m; do printf '%s\n' "$MODULES" | awk -F'|' -v m="$m" '$1 == m'; done < "$ORDER"
+    printf '%s\n' "$MODULES"; } | awk -F'|' 'NF && !seen[$1]++'
+}
+is_hidden() { grep -qxF "$1" "$STATE"; }
+field() { printf '%s\n' "$MODULES" | awk -F'|' -v m="$1" -v f="$2" '$1 == m { print $f; exit }'; }
+toggle() {
+  if is_hidden "$1"; then grep -vxF "$1" "$STATE" > "$STATE.tmp"; mv "$STATE.tmp" "$STATE"
+  else echo "$1" >> "$STATE"; fi
+  "$0" apply
+}
+jlist() { awk 'BEGIN{ORS=""} {printf "%s\"%s\"", (NR > 1 ? ", " : ""), $0}'; }
+
+pick() { # pick PROMPT LINES < choices — small wofi menu near the mouse pointer
+  set -- "$1" "$2" "$(hyprctl cursorpos 2>/dev/null | tr -d ' ')"
+  X=${3%,*}; [ -n "$X" ] || X=1200
+  X=$((X - 140)); [ $X -lt 0 ] && X=0
+  wofi --dmenu --prompt "$1" --location top_left --xoffset "$X" --yoffset 52 \
+       --width 320 --lines "$2" --cache-file /dev/null --insensitive \
+       -D single_click=true -D hide_search=true -D hide_scroll=true 2>/dev/null
+}
+
+case "$1" in
+  apply)
+    ORD=$(ordered)
+    VIS_C=$(printf '%s\n' "$ORD" | awk -F'|' '$3 == "center" {print $1}' | grep -vxFf "$STATE")
+    VIS_R=$(printf '%s\n' "$ORD" | awk -F'|' '$3 == "right"  {print $1}' | grep -vxFf "$STATE")
+    HID=$(printf '%s\n' "$ORD" | cut -d'|' -f1 | grep -xFf "$STATE")
+    # The ◀ drawer goes just left of the tray (Wi-Fi, Bluetooth…), or before the power button
+    RIGHT=$(printf '%s\n' "$VIS_R" | awk 'BEGIN{p=0} $0 == "tray" && !p {print "group/hidden"; p=1} NF {print} END{if (!p) print "group/hidden"}')
+    {
+      echo '{'
+      printf '  "modules-center": [%s],\n' "$( { echo clock; printf '%s\n' "$VIS_C"; } | grep . | jlist)"
+      printf '  "modules-right": [%s],\n' "$( { printf '%s\n' "$RIGHT"; echo custom/power; } | grep . | jlist)"
+      echo '  "group/hidden": {'
+      echo '    "orientation": "inherit",'
+      echo '    "drawer": { "transition-duration": 350, "click-to-reveal": false, "transition-left-to-right": false, "children-class": "hidden-icon" },'
+      printf '    "modules": [%s]\n' "$( { echo custom/reveal; printf '%s\n' "$HID"; } | grep . | jlist)"
+      echo '  }'
+      echo '}'
+    } > "$LAYOUT"
+    [ "$2" = --no-reload ] || pkill -SIGUSR2 -x waybar
+    ;;
+  menu)
+    M=$2; LABEL=$(field "$M" 2); [ -n "$LABEL" ] || exit 1
+    if is_hidden "$M"; then OPT="󰈈  Keep on the bar"; else OPT="󰈉  Move to hidden icons ◀"; fi
+    EXTRA=$(field "$M" 4); CMD=$(field "$M" 5)
+    SEL=$(printf '%s\n%s\n' "$OPT" "$EXTRA" | grep . | pick "$LABEL" "$( [ -n "$EXTRA" ] && echo 2 || echo 1)")
+    case "$SEL" in
+      "$OPT") toggle "$M" ;;
+      "") ;;
+      "$EXTRA") sh -c "$CMD" & ;;
+    esac
+    ;;
+  list)
+    ordered | while IFS='|' read -r m label sect _; do
+      printf '%s|%s|%s|%s\n' "$m" "$label" "$sect" "$(is_hidden "$m" && echo 1 || echo 0)"
+    done ;;
+  arrange)
+    exec python3 -I "$(dirname "$0")/arrange.py" "$0" ;;
+  manage)
+    ARR="󰓡  Arrange icons (drag & drop)…"
+    SEL=$( { echo "$ARR"; ordered | while IFS='|' read -r m label _; do
+            if is_hidden "$m"; then echo "󰈉  $label  (hidden)"; else echo "󰈈  $label"; fi
+          done; } | pick "Show / hide icons" 16) || exit 0
+    [ "$SEL" = "$ARR" ] && exec "$0" arrange
+    NAME=$(printf '%s' "$SEL" | sed -e 's/^[^ ]*  //' -e 's/  (hidden)$//')
+    M=$(printf '%s\n' "$MODULES" | awk -F'|' -v l="$NAME" '$2 == l { print $1; exit }')
+    [ -n "$M" ] && toggle "$M"
+    ;;
+  *) sed -n '2,10p' "$0"; exit 1 ;;
+esac

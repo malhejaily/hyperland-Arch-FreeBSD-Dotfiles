@@ -25,6 +25,7 @@ printf 'Xft.dpi: %s\nXcursor.size: 24\n' "${XFT_DPI:-$(echo "$SCALE" | awk '{pri
 # Wallpapers: generate the collection once, then restore the last choice
 [ -f "$HOME/.config/hypr/wallpapers/neon-grid.png" ] || "$HOME/.config/hypr/scripts/make-wallpapers.sh"
 "$HOME/.config/hypr/scripts/wallpaper.sh" restore
+"$HOME/.config/waybar/scripts/bar.sh" apply --no-reload   # bar layout (hidden icons)
 waybar &
 swaync &
 hypridle &

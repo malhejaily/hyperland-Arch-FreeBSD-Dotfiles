@@ -23,8 +23,8 @@ tooltip {
 tooltip label { color: #c8f7ff; }
 
 /* Every module is a glowing "chip" */
-#custom-launcher, #workspaces, #window, #clock, #custom-weather, #mpris, #cpu, #memory, #disk,
-#custom-cputemp, #custom-gputemp, #custom-net, #pulseaudio, #custom-devbattery, #custom-printq, #custom-updates, #idle_inhibitor, #tray, #custom-notifications, #custom-power {
+#custom-launcher, #workspaces, #window, #clock, #custom-weather, #cpu, #memory, #disk,
+#custom-reveal, #custom-cputemp, #custom-gputemp, #custom-net, #pulseaudio, #custom-devbattery, #custom-printq, #custom-updates, #idle_inhibitor, #tray, #custom-notifications, #custom-power {
   background: rgba(10, 16, 28, 0.75);
   border: 1px solid rgba(0, 229, 255, 0.25);
   border-radius: 10px;
@@ -76,8 +76,23 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #pulseaudio     { color: #ff2bd6; text-shadow: 0 0 6px rgba(255, 43, 214, 0.7); }
 #pulseaudio.muted { color: #5c7a8a; text-shadow: none; }
 #custom-notifications { color: #ffb000; }
-#mpris           { color: #b98cff; text-shadow: 0 0 6px rgba(138, 92, 255, 0.8); }
-#mpris.paused    { color: #5c7a8a; text-shadow: none; }
+#custom-reveal   { color: #00e5ff; padding: 0 10px; }
+#custom-reveal:hover { color: #ffffff; border-color: rgba(0, 229, 255, 0.7); }
+.hidden-icon     { margin-right: 6px; }
+/* Media: prev / play-pause / next / title joined into one segmented chip */
+#custom-media-prev, #custom-media-toggle, #custom-media-next, #custom-media {
+  background: rgba(10, 16, 28, 0.75);
+  border: 1px solid rgba(138, 92, 255, 0.45);
+  margin: 5px 0;
+  color: #b98cff;
+  text-shadow: 0 0 6px rgba(138, 92, 255, 0.8);
+}
+#custom-media-prev   { border-radius: 10px 0 0 10px; border-right: none; padding: 0 6px 0 12px; }
+#custom-media-toggle { border-radius: 0; border-left: none; border-right: none; padding: 0 6px; color: #ff2bd6; text-shadow: 0 0 8px rgba(255, 43, 214, 0.9); }
+#custom-media-next   { border-radius: 0; border-left: none; border-right: none; padding: 0 10px 0 6px; }
+#custom-media        { border-radius: 0 10px 10px 0; border-left: 1px solid rgba(138, 92, 255, 0.25); padding: 0 12px; }
+#custom-media-prev:hover, #custom-media-toggle:hover, #custom-media-next:hover { color: #ffffff; }
+#custom-media.paused { color: #5c7a8a; text-shadow: none; font-style: italic; }
 #disk            { color: #c8f7ff; }
 #custom-devbattery { color: #39ff88; text-shadow: 0 0 6px rgba(57, 255, 136, 0.7); }
 #custom-printq   { color: #00e5ff; border-color: rgba(0, 229, 255, 0.7); }

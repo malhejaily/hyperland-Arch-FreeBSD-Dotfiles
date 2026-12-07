@@ -8,3 +8,4 @@ grim slurp swappy wl-clipboard cliphist libnotify jq curl ImageMagick7 pulseaudi
 nerd-fonts-jetbrainsmono orbitron font-awesome papirus-icon-theme bibata-cursor-theme
 drm-612-kmod xwayland firefox
 # GPU firmware: install only what your card needs (see README), e.g. gpu-firmware-amd-kmod-gc-12-0-1
+python3 py311-gobject3

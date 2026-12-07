@@ -28,7 +28,7 @@ a full status bar, and a set of terminal apps for everyday use. One installer se
 |---|---|
 | Window manager | **Hyprland** (Lua config: `hypr/hyprland.lua`) — tiling, animations, blur, scratchpad |
 | Login screen | **ly** (terminal-style login manager), NumLock on at boot |
-| Status bar | **waybar** — workspaces, clock + calendar, weather, now playing (music/video controls), CPU, RAM, free disk space, CPU/GPU temperature, network, volume, wireless mouse/keyboard battery, print queue, **pending updates** (click to update), keep-awake toggle, tray, notifications, power |
+| Status bar | **waybar** — workspaces, clock + calendar, weather, now playing with ⏮ ⏯ ⏭ buttons and a fixed-width title that scrolls in its reading direction (any player: YouTube, VLC, cmus…), CPU, RAM, free disk space, CPU/GPU temperature, network, volume, wireless mouse/keyboard battery, print queue, **pending updates** (click to update), keep-awake toggle, tray, notifications, power |
 | App launcher, clipboard, cheat-sheet | **wofi** |
 | Notifications | **swaync** |
 | Lock, idle, wallpaper | **hyprlock** (locks after 10 min idle), **hypridle**, **hyprpaper** + wallpaper picker with thumbnails |
@@ -177,6 +177,8 @@ place. Press `SUPER + SHIFT + R` to reload Hyprland after a change; waybar reloa
 | Change keybinds, gaps, animations, window rules | `hypr/hyprland.lua` (and `hypr/keybinds.txt` for the cheat-sheet) |
 | Set my monitor resolution / scale | `hypr/hyprland.lua` → the `hl.monitor` line (default: best mode, auto scale) |
 | Change keyboard layout | `hypr/hyprland.lua` → `kb_layout = "us"` (e.g. `"us,ar"`) |
+| Hide icons I rarely need | **Right-click the icon** → *Move to hidden icons*. Hidden icons slide out when you hover over the **◀ arrow** next to the tray; right-click the arrow to show/hide any icon (incl. the tray) |
+| Reorder the bar icons | Right-click the **◀ arrow** → *Arrange icons (drag & drop)*: drag rows into the order you want, tick *Show* to keep an icon visible, then *Apply* (*Reset to default* undoes everything) |
 | Change bar modules or colours | `waybar/config.jsonc`, `waybar/style.css` |
 | Set my weather city | `echo "London" > ~/.config/waybar/weather.location` (empty = detect from IP) |
 | Change the lock timeout | `hypr/hypridle.conf` (`timeout = 600` seconds) |
@@ -196,7 +198,16 @@ export STEAM_FORCE_DESKTOPUI_SCALING=1.5
 
 # Text size of older X11 apps (default: 96 × your monitor scale)
 XFT_DPI=144
+
+# Width of the scrolling song/video title (characters, default 30).
+# Also raise "min-length"/"max-length" of custom/media in waybar/config.jsonc (width + 3).
+export MEDIA_WIDTH=40
 ```
+
+### Your bar layout
+Icon order and hidden icons are saved per user in `~/.local/state/neongrid/` (`waybar-order`,
+`waybar-hidden`) — not in this repo, so `git pull` never overwrites them. The bar layout is rebuilt
+from them at login by `waybar/scripts/bar.sh apply` (run it yourself after editing those files).
 
 ### Shell aliases to know
 The zsh config swaps some classic commands for modern ones: `ls`→`eza`, `cat`→`bat`,

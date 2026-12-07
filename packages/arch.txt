@@ -5,7 +5,7 @@ yazi chafa ffmpegthumbnailer poppler 7zip neovim lazygit git
 btop fastfetch cava cmus newsboat calcurse tealdeer glow pamixer playerctl
 duf dust procs gping cmatrix mpv imv zathura w3m
 grim slurp swappy wl-clipboard cliphist libnotify jq curl imagemagick
-pipewire pipewire-pulse wireplumber pacman-contrib
+pipewire pipewire-pulse wireplumber pacman-contrib python-gobject
 network-manager-applet blueman udiskie
 ttf-jetbrains-mono-nerd otf-font-awesome papirus-icon-theme
 # AUR: wlogout ttf-orbitron bibata-cursor-theme ncpamixer tty-clock cbonsai
