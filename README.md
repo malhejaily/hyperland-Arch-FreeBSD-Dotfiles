@@ -4,7 +4,12 @@ A sci-fi themed, keyboard-first [Hyprland](https://hyprland.org) desktop: neon c
 a full status bar, and a set of terminal apps for everyday use. One installer sets it all up on
 **Arch Linux** or **FreeBSD**.
 
-<!-- Tip: add a screenshot here, e.g. ![NEON//GRID desktop](docs/screenshot.png) -->
+[![version](https://img.shields.io/github/v/tag/malhejaily/hyperland-Arch-FreeBSD-Dotfiles?label=version&color=ff2bd6)](CHANGELOG.md)
+[![license](https://img.shields.io/badge/license-GPL--3.0-00e5ff)](LICENSE)
+![Arch Linux](https://img.shields.io/badge/Arch%20Linux-supported-1793d1)
+![FreeBSD](https://img.shields.io/badge/FreeBSD-supported-ab2b28)
+
+![NEON//GRID desktop with the Arrange bar icons window open](docs/screenshot.jpg)
 
 ---
 
@@ -14,8 +19,10 @@ a full status bar, and a set of terminal apps for everyday use. One installer se
 - [Install (step by step)](#install-step-by-step)
 - [First login](#first-login)
 - [Keybinds](#keybinds)
+- [Status bar](#status-bar)
 - [Make it yours](#make-it-yours)
 - [Update / uninstall](#update--uninstall)
+- [Versions & changelog](#versions--changelog)
 - [Troubleshooting](#troubleshooting)
 - [Repository layout](#repository-layout)
 - [License](#license)
@@ -166,6 +173,50 @@ Screenshots are saved in `~/Pictures/Screenshots` and copied to the clipboard.
 
 ---
 
+## Status bar
+
+![Bar centre: clock, weather and media controls](docs/bar-center.png)
+![Bar right side: system icons, hidden-icons arrow, tray and power](docs/bar-right.png)
+
+| Icon | Shows | Click | Right-click |
+|---|---|---|---|
+| 󰣇 Launcher | — | App launcher | Keybind cheat-sheet |
+| Clock | Time (calendar on hover) | Switch to date | — |
+| Weather | Temperature (forecast on hover) | Full forecast in a terminal | Icon menu |
+| ⏮ ⏯ ⏭ + title | Now playing in any app (YouTube, VLC, cmus…); long titles scroll in their reading direction | Buttons control playback; scroll on the title = next / previous | Icon menu |
+| CPU / RAM | Usage % (amber / red when high) | btop | Icon menu |
+| Disk | Free space on `/` | Disk overview (duf) | Icon menu |
+| CPU / GPU temp | Temperature (amber / red when hot) | — | Icon menu |
+| Network | Fixed-width ↓ / ↑ speed, Wi‑Fi name on hover | — | Icon menu |
+| Volume | Volume % | Mute | Menu → open mixer |
+| Device battery | Wireless mouse / keyboard / headset battery (lowest shown) | — | Icon menu |
+| Print queue | Jobs printing (hidden when idle) | Printer settings | Icon menu |
+| Updates | Pending updates (✓ when up to date) | Update everything | Menu → check now |
+| Keep awake | ☕ glows when the screen won't lock | Toggle | Icon menu |
+| **◀ arrow** | Your hidden icons — **hover** to slide them out | — | Show / hide list + **Arrange icons** |
+| Tray | Wi‑Fi, Bluetooth, USB drives… | App menus | App menus |
+| Notifications / Power | Notification centre, power menu | Open | DND (via menu) |
+
+### Hide icons you rarely need
+**Right-click an icon** → *Move to hidden icons ◀* (one click). It moves behind the **◀ arrow**
+next to the tray; **hover the arrow** and hidden icons slide out. Right-click a hidden icon →
+*Keep on the bar* to bring it back. Icons that already had a right-click action (volume mixer,
+Do Not Disturb, check for updates) keep it as the second item in that menu.
+
+### Arrange icons (drag & drop)
+Right-click the **◀ arrow** → **Arrange icons (drag & drop)…**
+
+- Drag rows by the ⠿ handle — top of the list = left on the bar.
+- Tick **Show** to keep an icon on the bar, untick to hide it behind the arrow.
+- **Apply** saves, **Reset to default** restores the original order with everything shown.
+
+### Update notifications
+The updates icon checks every 30 minutes (Arch repos + AUR + Flatpak, or pkg + Flatpak on
+FreeBSD), lists the packages on hover and sends a desktop notification when new updates appear.
+Click it to update in a floating terminal.
+
+---
+
 ## Make it yours
 
 All configs live in `~/dotfiles` and are **linked** into `~/.config`, so edit them in either
@@ -199,7 +250,7 @@ export STEAM_FORCE_DESKTOPUI_SCALING=1.5
 # Text size of older X11 apps (default: 96 × your monitor scale)
 XFT_DPI=144
 
-# Width of the scrolling song/video title (characters, default 30).
+# Width of the scrolling song/video title (characters, default 24).
 # Also raise "min-length"/"max-length" of custom/media in waybar/config.jsonc (width + 3).
 export MEDIA_WIDTH=40
 ```
@@ -230,6 +281,27 @@ If the package list changed, run `./install.sh` again and answer yes to step 1 o
 cd ~/dotfiles && ./install.sh --uninstall
 ```
 Installed packages stay; remove them with `pacman -Rs` / `pkg delete` if you want.
+
+---
+
+## Versions & changelog
+
+Every release has a version number (`MAJOR.MINOR.PATCH`) and a matching git tag. What changed in
+each version — and what to expect when you update — is in **[CHANGELOG.md](CHANGELOG.md)**.
+
+| Version change | Meaning | What you do |
+|---|---|---|
+| **PATCH** (1.5.0 → 1.5.1) | Fixes only | `git pull` |
+| **MINOR** (1.4 → 1.5) | New features, nothing breaks | `git pull`, then log out and in |
+| **MAJOR** (1.x → 2.0) | Something needs your action | Read the changelog entry first |
+
+```sh
+cd ~/dotfiles
+./install.sh --version          # the version you have
+git fetch --tags && git tag     # all released versions
+git checkout v1.4.0             # use a specific version …
+git checkout main               # … or go back to the latest
+```
 
 ---
 
@@ -266,6 +338,8 @@ More Arch details: [system/arch/README.md](system/arch/README.md).
 
 ```
 install.sh              interactive installer (Arch / FreeBSD)
+VERSION, CHANGELOG.md   current version and what changed in each release
+docs/                   screenshots used in this README
 packages/               package lists (arch.txt incl. AUR line, freebsd.txt)
 system/                 OS setup: freebsd/setup.sh, arch/README.md
 hypr/                   Hyprland config, lock/idle, scripts (wallpapers, screenshots, power…)
@@ -278,5 +352,9 @@ bin/ session/           Hyprland launcher + login-screen entry
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Wallpapers downloaded by `get-wallpaper-bank.sh` belong to their
-respective artists and are not part of this repository.
+**GPL-3.0-or-later** — see [LICENSE](LICENSE). You may use, change and share these dotfiles; if you
+share a modified version, it must stay under the GPL and include its source. Versions up to 1.4.0
+were released under MIT.
+
+Wallpapers downloaded by `get-wallpaper-bank.sh` belong to their respective artists and are not
+part of this repository.

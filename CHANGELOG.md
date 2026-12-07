@@ -1,0 +1,84 @@
+# Changelog
+
+All notable changes to NEON//GRID. Versions follow [Semantic Versioning](https://semver.org):
+
+- **MAJOR** (2.0.0) — changes that need action from you (renamed files, removed features, new requirements)
+- **MINOR** (1.5.0) — new features; `git pull` and log in again
+- **PATCH** (1.5.1) — fixes only
+
+Check your version with `./install.sh --version` (or `cat VERSION`). Each version is a git tag:
+`git checkout v1.4.0` gives you exactly that version, `git checkout main` returns to the latest.
+
+---
+
+## [1.5.0] — 2026-12-07
+### Added
+- Screenshots in the README (`docs/`).
+- This changelog, a `VERSION` file, git tags for every release, and `./install.sh --version`.
+  The installer banner shows the version.
+- README: a **Status bar** section explaining every icon, the hidden-icons drawer and the
+  drag & drop arrange window.
+
+### Changed
+- **License: MIT → GPL-3.0-or-later.** Versions up to 1.4.0 remain available under MIT.
+- Arrange window: unticked *Show* boxes are now clearly visible.
+
+## [1.4.0] — 2026-12-07
+### Added
+- **Media controls** on the bar: ⏮ ⏯ ⏭ buttons + title, for any player (YouTube in Chrome,
+  VLC, mpv, cmus, Spotify…).
+- Fixed-width title that **scrolls in its reading direction** (Arabic left → right, Latin
+  right → left), pauses at the start and stops while paused. Width: `MEDIA_WIDTH`.
+- **Hidden icons**: right-click any icon → *Keep on the bar* / *Move to hidden icons*. Hover the
+  **◀ arrow** next to the tray to slide them out.
+- **Arrange icons** window: drag & drop to reorder the bar, tick which icons are shown.
+
+### Changed
+- Network speeds use a fixed width, so the bar no longer jumps around.
+- Network tooltip shows the Wi‑Fi name (via NetworkManager).
+- Icons that had their own right-click action (volume mixer, Do Not Disturb, check updates) keep
+  it as a second item in the new right-click menu.
+- New requirement: Python GTK 3 bindings (`python-gobject` / `py3xx-gobject3`).
+
+## [1.3.0] — 2026-12-07
+### Added
+- Status bar: **now playing**, **free disk space**, **wireless device battery** (mouse,
+  keyboard, headset, controller), **print queue** (hidden when idle), **keep-awake** toggle.
+
+## [1.2.0] — 2026-12-06
+### Added
+- **Update notifications** on the bar: pending Arch repo + AUR + Flatpak updates (FreeBSD: pkg +
+  Flatpak) with a package list in the tooltip, a desktop notification when new updates appear,
+  click to update in a floating terminal.
+- `pacman-contrib` added to the Arch package list.
+
+### Fixed
+- Missing CPU, RAM and CPU-temperature icons in the bar.
+
+## [1.1.0] — 2026-12-05
+### Added
+- `./install.sh --uninstall` — removes the config links and restores your previous configs.
+- README rewritten: requirements, step-by-step install, first login, keybinds, customising,
+  troubleshooting.
+
+### Changed
+- FreeBSD: `doas` is set up for the `wheel` group first; only `shutdown` is password-less
+  (previously every doas command was).
+
+## [1.0.0] — 2026-12-05
+First public release.
+- Hyprland (Lua config) with waybar, wofi, swaync, hyprlock/hypridle, hyprpaper, wlogout,
+  foot + zsh + starship and a set of terminal apps; 5 generated NEON//GRID wallpapers.
+- Interactive installer for **Arch Linux** and **FreeBSD** (OS menu + 5 confirmed steps,
+  `--dry-run`, `--yes`, `--links-only`), ly login screen with NumLock on.
+- Gaming: native-resolution XWayland games, VRR in fullscreen, idle-inhibit for fullscreen video.
+- `ALT + Tab` window cycling (also leaves fullscreen), `SUPER + Tab` previous workspace.
+- GPU temperature next to CPU temperature; Wi‑Fi / Bluetooth / USB tray tools; yazi opens
+  videos in VLC.
+
+[1.5.0]: https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles/releases/tag/v1.0.0

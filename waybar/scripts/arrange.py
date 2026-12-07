@@ -29,6 +29,8 @@ treeview header button { background: #0a101c; color: #8a5cff; border: none; }
 button { background: #0a101c; color: #c8f7ff; border: 1px solid rgba(0, 229, 255, 0.35); border-radius: 8px; padding: 4px 14px; }
 button:hover { border-color: #00e5ff; color: #ffffff; }
 button.apply { border-color: #ff2bd6; color: #ff2bd6; }
+check { border: 1px solid #5c7a8a; background: #0a101c; }
+check:checked { border-color: #00e5ff; background: #00e5ff; color: #05080f; }
 """
 
 

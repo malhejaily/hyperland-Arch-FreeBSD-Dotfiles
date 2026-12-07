@@ -6,17 +6,20 @@
 #   ./install.sh --links-only  only link configs into ~/.config (old default behaviour)
 #   ./install.sh --dry-run     show what would run, change nothing
 #   ./install.sh --uninstall   remove the config links and restore your backups
+#   ./install.sh --version     show the installed NEON//GRID version (see CHANGELOG.md)
 #
 # Run as your normal user (not root); it asks for sudo/doas when needed.
 set -e
 DOT=$(cd "$(dirname "$0")" && pwd)
 STAMP=$(date +%Y%m%d-%H%M%S)
+VERSION=$(cat "$DOT/VERSION" 2>/dev/null || echo unknown)
 YES=0; DRY=0; LINKS_ONLY=0; UNINSTALL=0
 for a in "$@"; do
   case "$a" in
     --yes|-y) YES=1 ;; --dry-run|-n) DRY=1 ;; --links-only) LINKS_ONLY=1 ;; --uninstall) UNINSTALL=1 ;;
     --packages) ;;   # old flag: packages are now an interactive step
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+    -v|--version) echo "NEON//GRID $VERSION"; exit 0 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
@@ -66,7 +69,7 @@ cat <<'BANNER'
  | .` | _| (_) | .` |/ / / / | (_ |   /| || |) |
  |_|\_|___\___/|_|\_/_/ /_/   \___|_|_\___|___/
 BANNER
-printf "${N}\n"
+printf "${N}  version %s\n\n" "$VERSION"
 
 if [ $YES = 1 ] || [ $LINKS_ONLY = 1 ]; then
   OS=$DETECTED
