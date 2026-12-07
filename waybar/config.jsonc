@@ -9,8 +9,8 @@
   "spacing": 6,
 
   "modules-left":   ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
-  "modules-center": ["clock", "custom/weather"],
-  "modules-right":  ["cpu", "memory", "custom/cputemp", "custom/gputemp", "custom/net", "pulseaudio", "custom/updates", "tray", "custom/notifications", "custom/power"],
+  "modules-center": ["clock", "custom/weather", "mpris"],
+  "modules-right":  ["cpu", "memory", "disk", "custom/cputemp", "custom/gputemp", "custom/net", "pulseaudio", "custom/devbattery", "custom/printq", "custom/updates", "idle_inhibitor", "tray", "custom/notifications", "custom/power"],
 
   "custom/launcher": {
     "format": "󰣇",
@@ -62,6 +62,16 @@
     "on-click": "foot -T weather -H sh -c 'curl -s wttr.in/$(cat ~/.config/waybar/weather.location 2>/dev/null)?F'"
   },
 
+  "mpris": {
+    "format": "{player_icon}  {dynamic}",
+    "format-paused": "{status_icon}  <i>{dynamic}</i>",
+    "dynamic-order": ["title", "artist"],
+    "dynamic-len": 40,
+    "player-icons": { "default": "󰝚", "chromium": "󰊯", "chrome": "󰊯", "vlc": "󰕼" },
+    "status-icons": { "paused": "󰏤" },
+    "tooltip-format": "{player}: {title} — {artist}\nClick: play/pause   Right-click: next   Middle-click: previous"
+  },
+
   "cpu": {
     "interval": 2,
     "format": "  {usage}%",
@@ -75,6 +85,15 @@
     "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used",
     "states": { "warning": 75, "critical": 90 },
     "on-click": "foot -T btop -e btop"
+  },
+
+  "disk": {
+    "path": "/",
+    "interval": 60,
+    "format": "󰋊  {free}",
+    "tooltip-format": "{free} free of {total} ({percentage_used}% used)\nClick: disk overview",
+    "states": { "warning": 85, "critical": 95 },
+    "on-click": "foot -T duf -H duf"
   },
 
   "custom/cputemp": {
@@ -104,6 +123,19 @@
     "on-click-right": "foot -T mixer -e ncpamixer"
   },
 
+  "custom/devbattery": {
+    "exec": "~/.config/waybar/scripts/devbattery.sh",
+    "return-type": "json",
+    "interval": 60
+  },
+
+  "custom/printq": {
+    "exec": "~/.config/waybar/scripts/printq.sh",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "system-config-printer"
+  },
+
   "custom/updates": {
     "exec": "~/.config/waybar/scripts/updates.sh",
     "return-type": "json",
@@ -111,6 +143,13 @@
     "signal": 8,
     "on-click": "foot --app-id neongrid-updates -T updates -e ~/.config/waybar/scripts/updates.sh upgrade",
     "on-click-right": "pkill -RTMIN+8 waybar"
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+    "tooltip-format-activated": "Keep awake: ON — the screen won't lock or sleep",
+    "tooltip-format-deactivated": "Keep awake: off — click to keep the screen on"
   },
 
   "tray": { "icon-size": 16, "spacing": 8 },

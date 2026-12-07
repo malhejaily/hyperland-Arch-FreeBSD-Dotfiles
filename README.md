@@ -28,7 +28,7 @@ a full status bar, and a set of terminal apps for everyday use. One installer se
 |---|---|
 | Window manager | **Hyprland** (Lua config: `hypr/hyprland.lua`) — tiling, animations, blur, scratchpad |
 | Login screen | **ly** (terminal-style login manager), NumLock on at boot |
-| Status bar | **waybar** — workspaces, clock + calendar, weather, CPU, RAM, CPU/GPU temperature, network, volume, **pending updates** (click to update), tray, notifications, power |
+| Status bar | **waybar** — workspaces, clock + calendar, weather, now playing (music/video controls), CPU, RAM, free disk space, CPU/GPU temperature, network, volume, wireless mouse/keyboard battery, print queue, **pending updates** (click to update), keep-awake toggle, tray, notifications, power |
 | App launcher, clipboard, cheat-sheet | **wofi** |
 | Notifications | **swaync** |
 | Lock, idle, wallpaper | **hyprlock** (locks after 10 min idle), **hypridle**, **hyprpaper** + wallpaper picker with thumbnails |

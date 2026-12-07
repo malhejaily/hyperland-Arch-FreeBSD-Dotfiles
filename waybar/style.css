@@ -23,8 +23,8 @@ tooltip {
 tooltip label { color: #c8f7ff; }
 
 /* Every module is a glowing "chip" */
-#custom-launcher, #workspaces, #window, #clock, #custom-weather, #cpu, #memory,
-#custom-cputemp, #custom-gputemp, #custom-net, #pulseaudio, #custom-updates, #tray, #custom-notifications, #custom-power {
+#custom-launcher, #workspaces, #window, #clock, #custom-weather, #mpris, #cpu, #memory, #disk,
+#custom-cputemp, #custom-gputemp, #custom-net, #pulseaudio, #custom-devbattery, #custom-printq, #custom-updates, #idle_inhibitor, #tray, #custom-notifications, #custom-power {
   background: rgba(10, 16, 28, 0.75);
   border: 1px solid rgba(0, 229, 255, 0.25);
   border-radius: 10px;
@@ -76,6 +76,13 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #pulseaudio     { color: #ff2bd6; text-shadow: 0 0 6px rgba(255, 43, 214, 0.7); }
 #pulseaudio.muted { color: #5c7a8a; text-shadow: none; }
 #custom-notifications { color: #ffb000; }
+#mpris           { color: #b98cff; text-shadow: 0 0 6px rgba(138, 92, 255, 0.8); }
+#mpris.paused    { color: #5c7a8a; text-shadow: none; }
+#disk            { color: #c8f7ff; }
+#custom-devbattery { color: #39ff88; text-shadow: 0 0 6px rgba(57, 255, 136, 0.7); }
+#custom-printq   { color: #00e5ff; border-color: rgba(0, 229, 255, 0.7); }
+#idle_inhibitor  { color: #5c7a8a; text-shadow: none; }
+#idle_inhibitor.activated { color: #ffb000; text-shadow: 0 0 8px rgba(255, 176, 0, 0.9); border-color: rgba(255, 176, 0, 0.6); }
 #custom-updates.updated { color: #5c7a8a; text-shadow: none; }
 #custom-updates.pending { color: #ff2bd6; text-shadow: 0 0 8px rgba(255, 43, 214, 0.9); border-color: rgba(255, 43, 214, 0.6); }
 #custom-updates.error   { color: #5c7a8a; text-shadow: none; }
@@ -85,8 +92,8 @@ window#waybar.empty #window { background: transparent; border-color: transparent
   text-shadow: 0 0 8px rgba(255, 56, 96, 0.9);
 }
 
-#cpu.warning, #memory.warning, #custom-cputemp.warning, #custom-gputemp.warning { color: #ffb000; }
-#cpu.critical, #memory.critical, #custom-cputemp.critical, #custom-gputemp.critical {
+#cpu.warning, #memory.warning, #disk.warning, #custom-devbattery.warning, #custom-cputemp.warning, #custom-gputemp.warning { color: #ffb000; }
+#cpu.critical, #memory.critical, #disk.critical, #custom-devbattery.critical, #custom-cputemp.critical, #custom-gputemp.critical {
   color: #ff3860;
   animation: blink 0.8s steps(2) infinite;
 }
