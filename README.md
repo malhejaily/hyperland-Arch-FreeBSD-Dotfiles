@@ -41,7 +41,7 @@ a full status bar, and a set of terminal apps for everyday use. One installer se
 | Lock, idle, wallpaper | **hyprlock** (locks after 10 min idle), **hypridle**, **hyprpaper** + wallpaper picker with thumbnails |
 | Power menu | **wlogout** — lock, logout, reboot, shutdown |
 | Terminal & shell | **foot** + **zsh** (autosuggestions, syntax highlighting) + **starship** prompt + fzf + zoxide |
-| Everyday terminal apps | yazi (files), neovim, btop (system monitor), cmus (music), newsboat (RSS), calcurse (calendar), ncpamixer (audio), lazygit, fastfetch, cava |
+| Everyday terminal apps | yazi (files), neovim, btop (system monitor), cmus (music), newsboat (RSS), calcurse (calendar), ncpamixer / pulsemixer (audio), lazygit, fastfetch, cava |
 | Screenshots | grim + slurp + swappy (draw on them before saving) |
 
 Five sci-fi wallpapers are generated on install. Optionally the installer downloads ~150 more
@@ -201,7 +201,8 @@ Screenshots are saved in `~/Pictures/Screenshots` and copied to the clipboard.
 **Right-click an icon** → *Move to hidden icons ◀* (one click). It moves behind the **◀ arrow**
 next to the tray; **hover the arrow** and hidden icons slide out. Right-click a hidden icon →
 *Keep on the bar* to bring it back. Icons that already had a right-click action (volume mixer,
-Do Not Disturb, check for updates) keep it as the second item in that menu.
+sound output, Do Not Disturb, check for updates) keep it in that menu. Right-click again (or press
+`Esc`) to close a menu without choosing.
 
 ### Arrange icons (drag & drop)
 Right-click the **◀ arrow** → **Arrange icons (drag & drop)…**
@@ -220,8 +221,7 @@ Click it to update in a floating terminal.
 ## Make it yours
 
 All configs live in `~/dotfiles` and are **linked** into `~/.config`, so edit them in either
-place. Press `SUPER + SHIFT + R` to reload Hyprland after a change; waybar reloads with
-`pkill waybar && waybar &`.
+place. Press `SUPER + SHIFT + R` after a change: it reloads Hyprland and restarts the bar.
 
 | I want to… | Edit |
 |---|---|
@@ -231,6 +231,7 @@ place. Press `SUPER + SHIFT + R` to reload Hyprland after a change; waybar reloa
 | Hide icons I rarely need | **Right-click the icon** → *Move to hidden icons*. Hidden icons slide out when you hover over the **◀ arrow** next to the tray; right-click the arrow to show/hide any icon (incl. the tray) |
 | Reorder the bar icons | Right-click the **◀ arrow** → *Arrange icons (drag & drop)*: drag rows into the order you want, tick *Show* to keep an icon visible, then *Apply* (*Reset to default* undoes everything) |
 | Change bar modules or colours | `waybar/config.jsonc`, `waybar/style.css` |
+| Support something only on one OS | `os/<os>/bin/` (helpers) and `os/<os>/platform.env` (`BAR_UNSUPPORTED` hides bar items that OS can't show) |
 | Set my weather city | `echo "London" > ~/.config/waybar/weather.location` (empty = detect from IP) |
 | Change the lock timeout | `hypr/hypridle.conf` (`timeout = 600` seconds) |
 | Add my own wallpapers | Put images in `~/Pictures/wallpapers/` (subfolders are fine) and press `SUPER + W` |
@@ -258,7 +259,8 @@ export MEDIA_WIDTH=40
 ### Your bar layout
 Icon order and hidden icons are saved per user in `~/.local/state/neongrid/` (`waybar-order`,
 `waybar-hidden`) — not in this repo, so `git pull` never overwrites them. The bar layout is rebuilt
-from them at login by `waybar/scripts/bar.sh apply` (run it yourself after editing those files).
+from them at login by `waybar/scripts/bar.sh apply` (run it yourself after editing those files;
+it restarts waybar).
 
 ### Shell aliases to know
 The zsh config swaps some classic commands for modern ones: `ls`→`eza`, `cat`→`bat`,
