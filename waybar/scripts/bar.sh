@@ -100,10 +100,13 @@ case "$1" in
     M=$2; LABEL=$(field "$M" 2); [ -n "$LABEL" ] || exit 1
     if is_hidden "$M"; then OPT="󰈈  Keep on the bar"; else OPT="󰈉  Move to hidden icons ◀"; fi
     EXTRA=$(field "$M" 4); CMD=$(field "$M" 5)
-    SEL=$(printf '%s\n%s\n' "$OPT" "$EXTRA" | grep . | pick "$LABEL" "$( [ -n "$EXTRA" ] && echo 2 || echo 1)")
+    # Volume: "Sound output…" when this OS has an output switcher (os/<os>/bin/audio-output)
+    OUT=""; [ "$M" = pulseaudio ] && [ -x "$HOME/.config/neongrid/os/bin/audio-output" ] && OUT="󰓃  Sound output…"
+    SEL=$(printf '%s\n%s\n%s\n' "$OUT" "$EXTRA" "$OPT" | grep . | pick "$LABEL" "$(printf '%s\n%s\n%s\n' "$OUT" "$EXTRA" "$OPT" | grep -c .)")
     case "$SEL" in
       "$OPT") toggle "$M" ;;
       "") ;;
+      "$OUT") "$HOME/.config/neongrid/os/bin/audio-output" & ;;
       "$EXTRA") sh -c "$CMD" & ;;
     esac
     ;;

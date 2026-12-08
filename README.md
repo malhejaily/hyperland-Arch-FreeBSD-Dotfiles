@@ -188,7 +188,7 @@ Screenshots are saved in `~/Pictures/Screenshots` and copied to the clipboard.
 | Disk | Free space on `/` | Disk overview (duf) | Icon menu |
 | CPU / GPU temp | Temperature (amber / red when hot). GPU: Arch only — FreeBSD's GPU driver has no sensors, so the item isn't offered there | — | Icon menu |
 | Network | Fixed-width ↓ / ↑ speed, Wi‑Fi name on hover | — | Icon menu |
-| Volume | Volume % | Mute | Menu → open mixer |
+| Volume | Volume % | Mute | Menu → open mixer; **Sound output…** (FreeBSD) picks headset / speakers / HDMI |
 | Device battery | Wireless mouse / keyboard / headset battery (lowest shown). Arch only | — | Icon menu |
 | Print queue | Jobs printing (hidden when idle) | Printer settings | Icon menu |
 | Updates | Pending updates (✓ when up to date) | Update everything | Menu → check now |
@@ -325,6 +325,10 @@ git checkout main               # … or go back to the latest
   `drm-kmod` / `gpu-firmware-kmod` metaports.
 - **Sleep is off by default** (RDNA4 GPUs like the RX 9070 fail to resume). To keep sleep:
   `DISABLE_SLEEP=0 ./install.sh`.
+- **Sound output:** FreeBSD sends sound to one device at a time (`hw.snd.default_unit`).
+  Right-click the volume icon → *Sound output…* to switch (headset, rear/front jack, HDMI);
+  it moves what's playing and remembers the choice. A USB headset plugged in after login
+  appears after logging in again.
 - **Timezone:** pick it from the menu, or skip the menu with `TZONE=Europe/London ./install.sh`.
 - **Security:** `doas` asks for your password, except for `shutdown` (so the power menu can
   reboot / power off). That rule is in `/usr/local/etc/doas.conf`.
@@ -347,7 +351,7 @@ os/arch/  os/freebsd/    everything OS-specific, one folder per OS:
   setup.sh                system setup: login screen, services (FreeBSD: GPU driver, sysctls…)
   platform.env            bar items the OS can't provide, session folder
   bin/                    small helpers: cpu-temp, gpu-temp, net-info, dev-battery, power,
-                          updates-list, upgrade, mixer, session-start
+                          updates-list, upgrade, mixer, session-start, audio-output (FreeBSD)
                         install.sh links the right one to ~/.config/neongrid/os; the shared
                         configs below only call ~/.config/neongrid/os/bin/… (no OS checks)
 hypr/                   Hyprland config, lock/idle, scripts (wallpapers, screenshots, power…)

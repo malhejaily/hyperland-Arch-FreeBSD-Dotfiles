@@ -11,6 +11,13 @@ Check your version with `./install.sh --version` (or `cat VERSION`). Each versio
 
 ---
 
+## [2.1.0] — 2026-12-08
+### Added
+- **Sound output switcher (FreeBSD):** volume icon → right-click → *Sound output…* lists the
+  headset, rear/front jacks and HDMI outputs (● = current). Switching moves what's playing
+  and is remembered after reboot. Lives in `os/freebsd/bin/audio-output`; the bar shows the
+  entry only on systems that have that helper, so Arch is unchanged.
+
 ## [2.0.1] — 2026-12-08
 ### Fixed
 - Bar icon menus (right-click) no longer open half off-screen on scaled monitors: they're kept
