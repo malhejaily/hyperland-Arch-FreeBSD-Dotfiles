@@ -62,9 +62,14 @@ toggle() {
 jlist() { awk 'BEGIN{ORS=""} {printf "%s\"%s\"", (NR > 1 ? ", " : ""), $0}'; }
 
 pick() { # pick PROMPT LINES < choices — small wofi menu near the mouse pointer
+  # A menu is already open: this click closes it (otherwise menus pile up on top of each other)
+  pkill -x wofi && exit 0
   set -- "$1" "$2" "$(hyprctl cursorpos 2>/dev/null | tr -d ' ')"
   X=${3%,*}; [ -n "$X" ] || X=1200
-  X=$((X - 140)); [ $X -lt 0 ] && X=0
+  # Keep the 320px menu inside the monitor under the pointer (logical size = pixels / scale)
+  EDGE=$(hyprctl monitors -j 2>/dev/null | jq -r --argjson x "$X" \
+    '[.[] | select(.x <= $x and $x < .x + (.width / .scale)) | .x + (.width / .scale)][0] // empty | floor')
+  X=$((X - 160)); [ -n "$EDGE" ] && [ $X -gt $((EDGE - 334)) ] && X=$((EDGE - 334)); [ $X -lt 0 ] && X=0
   wofi --dmenu --prompt "$1" --location top_left --xoffset "$X" --yoffset 52 \
        --width 320 --lines "$2" --cache-file /dev/null --insensitive \
        -D single_click=true -D hide_search=true -D hide_scroll=true 2>/dev/null

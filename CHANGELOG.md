@@ -11,6 +11,12 @@ Check your version with `./install.sh --version` (or `cat VERSION`). Each versio
 
 ---
 
+## [2.0.1] — 2026-12-08
+### Fixed
+- Bar icon menus (right-click) no longer open half off-screen on scaled monitors: they're kept
+  inside the monitor under the pointer.
+- Right-clicking again closes an open menu, instead of stacking another one on top.
+
 ## [2.0.0] — 2026-12-08
 ### Changed — action needed
 - **Arch and FreeBSD are now separated.** Everything OS-specific moved into `os/arch/` and
