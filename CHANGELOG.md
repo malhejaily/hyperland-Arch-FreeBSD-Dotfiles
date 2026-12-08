@@ -11,6 +11,13 @@ Check your version with `./install.sh --version` (or `cat VERSION`). Each versio
 
 ---
 
+## [2.2.2] — 2026-12-08
+### Fixed
+- **Network icon froze on Wi‑Fi names with spaces** (e.g. a phone hotspot named "My Phone"):
+  FreeBSD's `ifconfig` puts such names in quotes, which broke the bar's JSON, so waybar kept
+  showing the previous network's name, IP and speed. The FreeBSD helper now strips the quotes
+  (and decodes non-ASCII names shown as hex), and the bar escapes quotes / backslashes in names.
+
 ## [2.2.1] — 2026-12-08
 ### Fixed
 - **Wi‑Fi menu: the network you pick now sticks.** It gets the highest priority; before, two

@@ -4,6 +4,9 @@ STATE="${XDG_RUNTIME_DIR:-/tmp}/waybar-net-$(id -u)"
 { read -r IF; read -r RX; read -r TX; read -r IP; read -r SSID; } <<IN
 $("$HOME/.config/neongrid/os/bin/net-info" 2>/dev/null)
 IN
+# JSON-escape values that come from the network (names may contain " or \)
+jesc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+SSID=$(jesc "$SSID"); IF=$(jesc "$IF")
 [ -z "$IF" ] && { echo '{"text":"󰤭  offline","class":"offline","tooltip":"No default route"}'; exit 0; }
 # Joined a network but no address / route yet (DHCP still running)
 if [ -z "$IP" ]; then
