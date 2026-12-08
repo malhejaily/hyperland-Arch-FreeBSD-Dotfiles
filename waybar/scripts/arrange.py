@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NEON//GRID — "Arrange bar icons": drag & drop to reorder waybar icons, tick Show to keep
 them on the bar (unticked = hidden behind the ◀ arrow). Started by `bar.sh arrange`.
-Needs Python 3 + GTK 3 bindings (Arch: python-gobject, FreeBSD: py3xx-gobject3)."""
+Needs Python 3 + GTK 3 bindings (Arch: python-gobject, FreeBSD: py3xx-pygobject)."""
 import os
 import subprocess
 import sys
