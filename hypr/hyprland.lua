@@ -220,6 +220,7 @@ hl.bind(M .. " + R",           hl.dsp.exec_cmd("foot -T newsboat -e newsboat"))
 hl.bind(M .. " + N",           hl.dsp.exec_cmd("swaync-client -t -sw"))
 hl.bind(M .. " + V",           hl.dsp.exec_cmd(SCRIPTS .. "/clipboard.sh"))
 hl.bind(M .. " + slash",       hl.dsp.exec_cmd(SCRIPTS .. "/keybinds.sh"))
+hl.bind(M .. " + I",           hl.dsp.exec_cmd("sh -c '[ -x ~/.config/neongrid/os/bin/wifi-menu ] && exec ~/.config/neongrid/os/bin/wifi-menu'"))
 hl.bind(M .. " + W",           hl.dsp.exec_cmd(SCRIPTS .. "/wallpaper.sh"))
 hl.bind(M .. " + SHIFT + W",   hl.dsp.exec_cmd(SCRIPTS .. "/wallpaper.sh random"))
 

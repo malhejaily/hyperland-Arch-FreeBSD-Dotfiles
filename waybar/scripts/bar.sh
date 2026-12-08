@@ -102,11 +102,16 @@ case "$1" in
     EXTRA=$(field "$M" 4); CMD=$(field "$M" 5)
     # Volume: "Sound output…" when this OS has an output switcher (os/<os>/bin/audio-output)
     OUT=""; [ "$M" = pulseaudio ] && [ -x "$HOME/.config/neongrid/os/bin/audio-output" ] && OUT="󰓃  Sound output…"
+    # Network: "Wi-Fi networks…" when this OS has a Wi-Fi menu (os/<os>/bin/wifi-menu)
+    [ "$M" = custom/net ] && [ -x "$HOME/.config/neongrid/os/bin/wifi-menu" ] && OUT="󰖩  Wi-Fi networks…"
     SEL=$(printf '%s\n%s\n%s\n' "$OUT" "$EXTRA" "$OPT" | grep . | pick "$LABEL" "$(printf '%s\n%s\n%s\n' "$OUT" "$EXTRA" "$OPT" | grep -c .)")
     case "$SEL" in
       "$OPT") toggle "$M" ;;
       "") ;;
-      "$OUT") "$HOME/.config/neongrid/os/bin/audio-output" & ;;
+      "$OUT") case "$M" in
+                pulseaudio) "$HOME/.config/neongrid/os/bin/audio-output" & ;;
+                custom/net) "$HOME/.config/neongrid/os/bin/wifi-menu" & ;;
+              esac ;;
       "$EXTRA") sh -c "$CMD" & ;;
     esac
     ;;

@@ -129,6 +129,7 @@
     "exec": "~/.config/waybar/scripts/net.sh",
     "return-type": "json",
     "interval": 2,
+    "on-click": "sh -c '[ -x ~/.config/neongrid/os/bin/wifi-menu ] && exec ~/.config/neongrid/os/bin/wifi-menu'",
     "on-click-right": "~/.config/waybar/scripts/bar.sh menu custom/net"
   },
 

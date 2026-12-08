@@ -18,8 +18,11 @@ hr() { awk -v b="$1" 'BEGIN{
   else if (b < 9.95*1048576)  printf "%.1fM", b/1048576
   else if (b < 1000*1048576)  printf "%3dM", b/1048576
   else                     printf "%.1fG", b/1073741824 }'; }
-DN=$(hr $(( (RX - PRX) / DT ))); UP=$(hr $(( (TX - PTX) / DT )))
+D=$(( (RX - PRX) / DT )); U=$(( (TX - PTX) / DT ))
+[ $D -lt 0 ] && D=0; [ $U -lt 0 ] && U=0          # counters reset (interface restarted)
+DN=$(hr $D); UP=$(hr $U)
 
 case "$IF" in wlan*|wl*) ICON="󰖩" ;; *) ICON="󰈀" ;; esac
-printf '{"text":"%s  %s 󰁅 %s 󰁝","tooltip":"%s %s\\nIP %s","class":"online"}\n' \
-  "$ICON" "$DN" "$UP" "$IF" "${SSID:+($SSID)}" "$IP"
+HINT=""; [ -x "$HOME/.config/neongrid/os/bin/wifi-menu" ] && HINT="\\nClick: Wi-Fi networks"
+printf '{"text":"%s  %s 󰁅 %s 󰁝","tooltip":"%s %s\\nIP %s%s","class":"online"}\n' \
+  "$ICON" "$DN" "$UP" "$IF" "${SSID:+($SSID)}" "$IP" "$HINT"

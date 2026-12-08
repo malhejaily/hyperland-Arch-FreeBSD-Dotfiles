@@ -11,6 +11,20 @@ Check your version with `./install.sh --version` (or `cat VERSION`). Each versio
 
 ---
 
+## [2.2.0] — 2026-12-08
+### Added
+- **Wi‑Fi menu (FreeBSD):** click the network icon, right-click → *Wi‑Fi networks…*, or
+  `SUPER + I`. Nearby networks with signal %, 󰌾 for secured ones and the current one on top;
+  pick one, enter the password, done — it's remembered (as the derived key, not the password).
+  *Rescan* and *Forget a saved network…* included. Arabic / non-ASCII network names display
+  correctly. Lives in `os/freebsd/bin/wifi-menu`; Arch is unchanged (use the tray applet).
+- `os/freebsd/setup.sh` adds `update_config=1` (+ `ctrl_interface_group=wheel`) to
+  `/etc/wpa_supplicant.conf` so the menu can save networks; takes effect at the next boot.
+  On an existing install add those two lines yourself and reboot.
+
+### Fixed
+- Network speed no longer shows a negative number right after the interface restarts.
+
 ## [2.1.0] — 2026-12-08
 ### Added
 - **Sound output switcher (FreeBSD):** volume icon → right-click → *Sound output…* lists the

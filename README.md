@@ -160,6 +160,7 @@ type your password, and press Enter.
 | `SUPER + M` | Music (cmus) | `SUPER + SHIFT + ←↑→↓` | Swap windows |
 | `SUPER + V` | Clipboard history | `SUPER + mouse drag` | Move (left) / resize (right) |
 | `SUPER + N` | Notifications | `ALT + Tab` | Cycle windows (also leaves fullscreen) |
+| `SUPER + I` | Wi‑Fi networks (FreeBSD) | | |
 
 | Workspaces | | System | |
 |---|---|---|---|
@@ -187,7 +188,7 @@ Screenshots are saved in `~/Pictures/Screenshots` and copied to the clipboard.
 | CPU / RAM | Usage % (amber / red when high) | btop | Icon menu |
 | Disk | Free space on `/` | Disk overview (duf) | Icon menu |
 | CPU / GPU temp | Temperature (amber / red when hot). GPU: Arch only — FreeBSD's GPU driver has no sensors, so the item isn't offered there | — | Icon menu |
-| Network | Fixed-width ↓ / ↑ speed, Wi‑Fi name on hover | — | Icon menu |
+| Network | Fixed-width ↓ / ↑ speed, Wi‑Fi name on hover | Wi‑Fi menu (FreeBSD; on Arch use the tray's network applet) | Icon menu + *Wi‑Fi networks…* |
 | Volume | Volume % | Mute | Menu → open mixer; **Sound output…** (FreeBSD) picks headset / speakers / HDMI |
 | Device battery | Wireless mouse / keyboard / headset battery (lowest shown). Arch only | — | Icon menu |
 | Print queue | Jobs printing (hidden when idle) | Printer settings | Icon menu |
@@ -327,6 +328,10 @@ git checkout main               # … or go back to the latest
   `drm-kmod` / `gpu-firmware-kmod` metaports.
 - **Sleep is off by default** (RDNA4 GPUs like the RX 9070 fail to resume). To keep sleep:
   `DISABLE_SLEEP=0 ./install.sh`.
+- **Wi‑Fi:** click the network icon (or `SUPER + I`) for nearby networks with signal % and 󰌾 for
+  secured ones. Pick one, type the password, and it connects and remembers it (only the derived
+  key is stored, not the password). *Forget a saved network…* removes one. Uses `wpa_cli`; the
+  installer adds `update_config=1` to `/etc/wpa_supplicant.conf` so new networks can be saved.
 - **Sound output:** FreeBSD sends sound to one device at a time (`hw.snd.default_unit`).
   Right-click the volume icon → *Sound output…* to switch (headset, rear/front jack, HDMI);
   it moves what's playing and remembers the choice. A USB headset plugged in after login
@@ -353,7 +358,7 @@ os/arch/  os/freebsd/    everything OS-specific, one folder per OS:
   setup.sh                system setup: login screen, services (FreeBSD: GPU driver, sysctls…)
   platform.env            bar items the OS can't provide, session folder
   bin/                    small helpers: cpu-temp, gpu-temp, net-info, dev-battery, power,
-                          updates-list, upgrade, mixer, session-start, audio-output (FreeBSD)
+                          updates-list, upgrade, mixer, session-start, audio-output + wifi-menu (FreeBSD)
                         install.sh links the right one to ~/.config/neongrid/os; the shared
                         configs below only call ~/.config/neongrid/os/bin/… (no OS checks)
 hypr/                   Hyprland config, lock/idle, scripts (wallpapers, screenshots, power…)

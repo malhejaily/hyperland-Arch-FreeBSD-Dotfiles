@@ -21,6 +21,19 @@ add security.bsd.see_other_gids=1
 # Sleep OFF: amdgpu on RDNA4 (RX 9070) fails to resume from S3 ("PSP resume failed")
 [ "${DISABLE_SLEEP:-1}" = 1 ] && { add hw.acpi.suspend_state=NONE; add hw.acpi.sleep_button_state=NONE; }
 
+# Wi-Fi menu (wifi-menu): lets wheel users save new networks through wpa_cli
+WPA=/etc/wpa_supplicant.conf
+if [ -f $WPA ] && ! grep -q '^update_config=1' $WPA; then
+  grep -q '^ctrl_interface=' $WPA || sed -i '' '1i\
+ctrl_interface=/var/run/wpa_supplicant
+' $WPA
+  sed -i '' '/^ctrl_interface=/a\
+ctrl_interface_group=wheel\
+update_config=1
+' $WPA
+  # takes effect at the next boot (a live `wpa_cli reconfigure` can drop iwlwifi off the network)
+fi
+
 # ly login screen on ttyv1
 grep -q '^Ly:' /etc/gettytab || printf '\nLy:\\\n\t:lo=/usr/local/bin/ly_wrapper:\\\n\t:al=root:\n' >> /etc/gettytab
 sed -i '' 's|^ttyv1[[:space:]].*|ttyv1\t"/usr/libexec/getty Ly"\t\txterm\ton secure|' /etc/ttys
