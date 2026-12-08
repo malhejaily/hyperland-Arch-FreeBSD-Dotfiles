@@ -1,14 +1,11 @@
 #!/bin/sh
 # Battery of wireless devices (mouse, keyboard, headset, controller) for waybar.
-# Linux: any /sys/class/power_supply entry with scope "Device". Shows the lowest one;
-# tooltip lists all. Prints nothing (module hidden) when no device reports a battery.
+# Readings: ~/.config/neongrid/os/bin/dev-battery ("capacity|name|status" lines; Arch only).
+# Shows the lowest one; tooltip lists all. Prints nothing (module hidden) when none report.
 LOW=101; TIP=""; ICON="󰍽"
-for d in /sys/class/power_supply/*; do
-  [ "$(cat "$d/scope" 2>/dev/null)" = Device ] || continue
-  c=$(cat "$d/capacity" 2>/dev/null) || continue
+OUT=$("$HOME/.config/neongrid/os/bin/dev-battery" 2>/dev/null)
+while IFS='|' read -r c name st; do
   [ -n "$c" ] || continue
-  name=$(cat "$d/model_name" 2>/dev/null); [ -n "$name" ] || name=${d##*/}
-  st=$(cat "$d/status" 2>/dev/null)
   [ "$st" = Charging ] && st=" (charging)" || st=""
   TIP="${TIP}${name}: ${c}%${st}\\n"
   if [ "$c" -lt "$LOW" ]; then
@@ -20,7 +17,9 @@ for d in /sys/class/power_supply/*; do
       *) ICON="󰍽" ;;
     esac
   fi
-done
+done <<IN
+$OUT
+IN
 [ "$LOW" = 101 ] && { echo; exit 0; }
 CLASS=normal; [ "$LOW" -le 20 ] && CLASS=warning; [ "$LOW" -le 10 ] && CLASS=critical
 printf '{"text":"%s  %s%%","tooltip":"Device batteries\\n%s","class":"%s"}\n' "$ICON" "$LOW" "${TIP%\\n}" "$CLASS"

@@ -4,7 +4,7 @@ SUPER + Space         app launcher (wofi)
 SUPER + E             files (yazi)
 SUPER + B             system monitor (btop)
 SUPER + M             music (cmus)
-SUPER + A             audio mixer (ncpamixer)
+SUPER + A             audio mixer (ncpamixer / pulsemixer)
 SUPER + C             calendar (calcurse)
 SUPER + R             RSS reader (newsboat)
 SUPER + N             notification center

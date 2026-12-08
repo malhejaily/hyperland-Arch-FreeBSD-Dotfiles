@@ -1,0 +1,8 @@
+#!/bin/sh
+# Default-route interface, one value per line: IF, RX bytes, TX bytes, IPv4, Wi-Fi SSID
+IF=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')
+[ -n "$IF" ] || exit 1
+echo "$IF"
+netstat -ibn -I "$IF" | awk 'NR==2{print $8; print $11}'
+ifconfig "$IF" 2>/dev/null | awk '/inet /{print $2; exit}'
+ifconfig "$IF" 2>/dev/null | sed -n 's/^[[:space:]]*ssid \(.*\) channel .*/\1/p' | head -1

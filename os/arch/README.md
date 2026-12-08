@@ -5,7 +5,10 @@ git clone https://github.com/malhejaily/hyperland-Arch-FreeBSD-Dotfiles.git ~/do
 ./install.sh        # choose "Arch Linux": pacman + AUR packages, ly login screen, configs
 ```
 
-Differences from FreeBSD (handled automatically by the scripts):
+Everything Arch-specific is in this folder (`packages.txt`, `install-packages.sh`, `setup.sh`,
+`platform.env`, `bin/`); install.sh links it to `~/.config/neongrid/os`.
+
+Differences from FreeBSD:
 * Audio is PipeWire (`pipewire-pulse`) — `pamixer`, `ncpamixer`, waybar's pulseaudio module work unchanged.
 * No seatd needed: systemd-logind manages the seat.
 * Power menu uses `systemctl reboot/poweroff/suspend` (suspend works if your GPU resumes correctly — re-add a suspend button in `wlogout/layout` if you want it).

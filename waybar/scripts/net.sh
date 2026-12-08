@@ -1,18 +1,9 @@
 #!/bin/sh
-# Network: interface, IP, live down/up rate. Portable FreeBSD/Linux.
+# Network: interface, IP, live down/up rate. Readings: ~/.config/neongrid/os/bin/net-info
 STATE="${XDG_RUNTIME_DIR:-/tmp}/waybar-net-$(id -u)"
-if [ "$(uname)" = FreeBSD ]; then
-  IF=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')
-  [ -n "$IF" ] && set -- $(netstat -ibn -I "$IF" | awk 'NR==2{print $8, $11}') && RX=$1 TX=$2
-  IP=$(ifconfig "$IF" 2>/dev/null | awk '/inet /{print $2; exit}')
-  SSID=$(ifconfig "$IF" 2>/dev/null | awk '/ssid/{print $2; exit}')
-else
-  IF=$(ip route 2>/dev/null | awk '/^default/{print $5; exit}')
-  [ -n "$IF" ] && RX=$(cat /sys/class/net/$IF/statistics/rx_bytes) TX=$(cat /sys/class/net/$IF/statistics/tx_bytes)
-  IP=$(ip -4 addr show "$IF" 2>/dev/null | awk '/inet /{sub("/.*","",$2); print $2; exit}')
-  SSID=$(command -v iwgetid >/dev/null && iwgetid -r 2>/dev/null)
-  [ -z "$SSID" ] && command -v nmcli >/dev/null && SSID=$(nmcli -t -f active,ssid dev wifi 2>/dev/null | awk -F: '$1=="yes"{print $2; exit}')
-fi
+{ read -r IF; read -r RX; read -r TX; read -r IP; read -r SSID; } <<IN
+$("$HOME/.config/neongrid/os/bin/net-info" 2>/dev/null)
+IN
 [ -z "$IF" ] && { echo '{"text":"󰤭  offline","class":"offline","tooltip":"No default route"}'; exit 0; }
 
 NOW=$(date +%s)

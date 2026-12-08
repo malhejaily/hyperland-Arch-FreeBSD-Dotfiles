@@ -1,13 +1,13 @@
 #!/bin/sh
-# NEON//GRID autostart — runs once when Hyprland starts. Portable FreeBSD/Arch.
-OS=$(uname)
+# NEON//GRID autostart — runs once when Hyprland starts. Shared by Arch and FreeBSD;
+# OS-specific services live in ~/.config/neongrid/os/bin/session-start.
 
 # Share the Wayland env with D-Bus activated services (portals, notifications)
 dbus-update-activation-environment --all 2>/dev/null ||
   dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE 2>/dev/null
 
-# Audio: FreeBSD uses PulseAudio started per session; Arch uses PipeWire via systemd
-[ "$OS" = FreeBSD ] && pulseaudio --start --exit-idle-time=-1 2>/dev/null
+# OS services (FreeBSD: PulseAudio; Arch: nothing — PipeWire runs via systemd)
+[ -x "$HOME/.config/neongrid/os/bin/session-start" ] && "$HOME/.config/neongrid/os/bin/session-start"
 
 # Dark GTK theme, icons, cursor, fonts
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'

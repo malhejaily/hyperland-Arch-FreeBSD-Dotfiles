@@ -11,6 +11,24 @@ Check your version with `./install.sh --version` (or `cat VERSION`). Each versio
 
 ---
 
+## [2.0.0] — 2026-12-08
+### Changed — action needed
+- **Arch and FreeBSD are now separated.** Everything OS-specific moved into `os/arch/` and
+  `os/freebsd/`: package lists (`packages/*.txt` → `os/*/packages.txt`), system setup
+  (`system/freebsd/setup.sh` → `os/freebsd/setup.sh`, new `os/arch/setup.sh`), package
+  installers, and small `bin/` helpers (temperatures, network, power, updates, mixer, audio).
+  Shared configs no longer check which OS they run on.
+  **After `git pull`, run `./install.sh --links-only` once** to create `~/.config/neongrid/os`.
+- Each OS lists the bar items it can't provide in `platform.env`. FreeBSD: GPU temperature
+  (its GPU driver has no sensors) and device battery — they're no longer shown or offered.
+
+### Fixed
+- **Hiding / arranging bar icons now works.** Changes restart waybar instead of using its
+  in-place reload, which rebuilt the bar wrongly (a hidden icon stayed, another vanished) and
+  left duplicate scripts running. `SUPER + SHIFT + R` does the same.
+- FreeBSD package list: `py312-pygobject` (`py311-gobject3` doesn't exist).
+- `SUPER + A` on Arch falls back to `pulsemixer` / `wiremix` when ncpamixer (AUR) isn't installed.
+
 ## [1.5.0] — 2026-12-07
 ### Added
 - Screenshots in the README (`docs/`).

@@ -112,7 +112,7 @@ Then it asks **yes/no before each step** (Enter = yes):
 | Step | Arch Linux | FreeBSD |
 |---|---|---|
 | 1/5 Packages | pacman packages + AUR extras (offers to build `yay` if you have no AUR helper) | `pkg` packages |
-| 2/5 System setup | Enables the **ly** login screen, NetworkManager and Bluetooth; offers to disable another login manager (e.g. SDDM, GDM) | Runs `system/freebsd/setup.sh`: seatd, GPU driver, ly login, timezone menu, sysctls |
+| 2/5 System setup | Runs `os/arch/setup.sh`: enables the **ly** login screen, NetworkManager and Bluetooth; offers to disable another login manager (e.g. SDDM, GDM) | Runs `os/freebsd/setup.sh`: seatd, GPU driver, ly login, timezone menu, sysctls |
 | 3/5 Link configs | Links each config folder into `~/.config` — **your existing configs are kept** as `*.bak-<date>` | same |
 | 4/5 Session & extras | Adds “Hyprland (NEON//GRID)” to the login screen, generates wallpapers, NumLock on, offers zsh as your shell | same |
 | 5/5 Wallpaper-Bank | Optional ~1 GB wallpaper download (skip with `n`) | same |
@@ -186,10 +186,10 @@ Screenshots are saved in `~/Pictures/Screenshots` and copied to the clipboard.
 | ⏮ ⏯ ⏭ + title | Now playing in any app (YouTube, VLC, cmus…); long titles scroll in their reading direction | Buttons control playback; scroll on the title = next / previous | Icon menu |
 | CPU / RAM | Usage % (amber / red when high) | btop | Icon menu |
 | Disk | Free space on `/` | Disk overview (duf) | Icon menu |
-| CPU / GPU temp | Temperature (amber / red when hot) | — | Icon menu |
+| CPU / GPU temp | Temperature (amber / red when hot). GPU: Arch only — FreeBSD's GPU driver has no sensors, so the item isn't offered there | — | Icon menu |
 | Network | Fixed-width ↓ / ↑ speed, Wi‑Fi name on hover | — | Icon menu |
 | Volume | Volume % | Mute | Menu → open mixer |
-| Device battery | Wireless mouse / keyboard / headset battery (lowest shown) | — | Icon menu |
+| Device battery | Wireless mouse / keyboard / headset battery (lowest shown). Arch only | — | Icon menu |
 | Print queue | Jobs printing (hidden when idle) | Printer settings | Icon menu |
 | Updates | Pending updates (✓ when up to date) | Update everything | Menu → check now |
 | Keep awake | ☕ glows when the screen won't lock | Toggle | Icon menu |
@@ -275,6 +275,7 @@ cd ~/dotfiles && git pull
 ```
 Configs are links, so changes apply right away (reload with `SUPER + SHIFT + R`).
 If the package list changed, run `./install.sh` again and answer yes to step 1 only.
+Coming from 1.x: run `./install.sh --links-only` once (it adds the `~/.config/neongrid/os` link).
 
 **Uninstall** — remove the links and put your old configs back:
 ```sh
@@ -314,7 +315,7 @@ git checkout main               # … or go back to the latest
 | Games or Steam look tiny / wrong resolution on a 4K screen | Set `STEAM_FORCE_DESKTOPUI_SCALING` in `session.env`; games already render at native resolution |
 | Weather shows `--` | No internet yet, or set your city in `~/.config/waybar/weather.location` |
 | Updates icon shows `?` | The check failed (usually no internet yet); right-click it to check again. On FreeBSD the count uses the last catalogue from `doas pkg update` |
-| GPU temperature shows `--` | Only AMD (amdgpu) and NVIDIA (`nvidia-smi`) are read |
+| GPU temperature shows `--` | Arch: only AMD (amdgpu) and NVIDIA (`nvidia-smi`) are read. FreeBSD has no GPU sensors, so the item is hidden there |
 | A config error banner appears at the top | Check it with `Hyprland --verify-config`; your last edit to `hypr/hyprland.lua` is usually the cause |
 | See logs | Arch: `journalctl --user -b`; Hyprland: `hyprctl rollinglog` |
 
@@ -330,7 +331,7 @@ git checkout main               # … or go back to the latest
   `doas pkg upgrade` updates **both** the base system and packages; `pkg audit -F` lists known
   vulnerabilities.
 
-More Arch details: [system/arch/README.md](system/arch/README.md).
+More Arch details: [os/arch/README.md](os/arch/README.md).
 
 ---
 
@@ -340,8 +341,15 @@ More Arch details: [system/arch/README.md](system/arch/README.md).
 install.sh              interactive installer (Arch / FreeBSD)
 VERSION, CHANGELOG.md   current version and what changed in each release
 docs/                   screenshots used in this README
-packages/               package lists (arch.txt incl. AUR line, freebsd.txt)
-system/                 OS setup: freebsd/setup.sh, arch/README.md
+os/arch/  os/freebsd/    everything OS-specific, one folder per OS:
+  packages.txt            package list (Arch: incl. the "# AUR:" line)
+  install-packages.sh     installs that list (pacman + AUR / pkg)
+  setup.sh                system setup: login screen, services (FreeBSD: GPU driver, sysctls…)
+  platform.env            bar items the OS can't provide, session folder
+  bin/                    small helpers: cpu-temp, gpu-temp, net-info, dev-battery, power,
+                          updates-list, upgrade, mixer, session-start
+                        install.sh links the right one to ~/.config/neongrid/os; the shared
+                        configs below only call ~/.config/neongrid/os/bin/… (no OS checks)
 hypr/                   Hyprland config, lock/idle, scripts (wallpapers, screenshots, power…)
 waybar/ wofi/ swaync/   bar, launcher, notifications (+ waybar scripts: temps, network, weather)
 wlogout/ foot/ zsh/ starship/ yazi/ btop/ cava/ fastfetch/   app configs

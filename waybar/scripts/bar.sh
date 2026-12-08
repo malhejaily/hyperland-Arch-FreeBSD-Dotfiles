@@ -1,6 +1,6 @@
 #!/bin/sh
 # NEON//GRID bar layout manager — which icons stay on the bar and which go behind the ◀ arrow.
-#   bar.sh apply            rebuild the bar layout from your choices and reload waybar
+#   bar.sh apply            rebuild the bar layout from your choices and restart waybar
 #   bar.sh menu MODULE      right-click menu of one icon: keep on bar / move to hidden (+ its own action)
 #   bar.sh manage           list every icon; pick one to show or hide it, or open "Arrange icons"
 #   bar.sh arrange          drag & drop window to reorder icons and choose which are shown
@@ -23,13 +23,29 @@ disk|Disk space|right||
 custom/cputemp|CPU temperature|right||
 custom/gputemp|GPU temperature|right||
 custom/net|Network speed|right||
-pulseaudio|Volume|right|󰕾  Open audio mixer|foot -T mixer -e ncpamixer
+pulseaudio|Volume|right|󰕾  Open audio mixer|foot -T mixer -e ~/.config/neongrid/os/bin/mixer
 custom/devbattery|Device battery|right||
 custom/printq|Print queue|right||
 custom/updates|Updates|right|󰑐  Check for updates now|pkill -RTMIN+8 waybar
 idle_inhibitor|Keep awake|right||
 tray|Tray (Wi-Fi, Bluetooth, USB)|right||
 custom/notifications|Notifications|right|󰂛  Toggle Do Not Disturb|swaync-client -d -sw'
+
+# Drop items this OS can't provide (BAR_UNSUPPORTED in ~/.config/neongrid/os/platform.env),
+# so they are never on the bar, in the hidden drawer, or offered in the menus.
+BAR_UNSUPPORTED=""
+[ -f "$HOME/.config/neongrid/os/platform.env" ] && . "$HOME/.config/neongrid/os/platform.env"
+for m in $BAR_UNSUPPORTED; do
+  MODULES=$(printf '%s\n' "$MODULES" | awk -F'|' -v m="$m" '$1 != m')
+done
+
+# Restart waybar so it rebuilds the bar from the new layout. (Its SIGUSR2 in-place reload
+# rebuilds the modules wrongly — shows a hidden icon, drops another — and leaks scripts.)
+# Hyprland starts the new waybar, so this also works when called from a waybar click.
+restart_waybar() {
+  hyprctl dispatch 'hl.dsp.exec_cmd("pkill -x waybar; i=0; while pgrep -x waybar >/dev/null && [ $i -lt 30 ]; do sleep 0.1; i=$((i+1)); done; waybar")' >/dev/null 2>&1 ||
+    { pkill -x waybar; sleep 0.5; waybar >/dev/null 2>&1 & }
+}
 
 # MODULES lines in the user's saved order; icons not in the order file keep their default spot at the end
 ordered() {
@@ -73,7 +89,7 @@ case "$1" in
       echo '  }'
       echo '}'
     } > "$LAYOUT"
-    [ "$2" = --no-reload ] || pkill -SIGUSR2 -x waybar
+    [ "$2" = --no-reload ] || restart_waybar
     ;;
   menu)
     M=$2; LABEL=$(field "$M" 2); [ -n "$LABEL" ] || exit 1

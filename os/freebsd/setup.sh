@@ -1,5 +1,5 @@
 #!/bin/sh
-# NEON//GRID — FreeBSD system setup (run once as root: doas sh system/freebsd/setup.sh USER)
+# NEON//GRID — FreeBSD system setup (run once as root: doas sh os/freebsd/setup.sh USER)
 # Idempotent. Tested on FreeBSD 15.1 (pkgbase) with AMD GPU (amdgpu).
 set -e
 U=${1:-${DOAS_USER:-$SUDO_USER}}

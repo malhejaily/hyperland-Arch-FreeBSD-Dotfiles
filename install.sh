@@ -35,8 +35,6 @@ ask() { # ask "question" -> 0 for yes (default yes)
   printf "%s [Y/n] " "$1"; read -r ans </dev/tty || ans=n
   case "$ans" in [nN]*) return 1 ;; *) return 0 ;; esac
 }
-pkgs() { grep -v '^#' "$1" | tr '\n' ' '; }                      # package list file -> words
-aur_pkgs() { sed -n 's/^# AUR: *//p' "$DOT/packages/arch.txt"; }  # "# AUR: a b c" line
 
 [ "$(id -u)" = 0 ] && die "run as your normal user, not root (it uses sudo/doas itself)"
 
@@ -47,6 +45,7 @@ if [ $UNINSTALL = 1 ]; then
     run rm "$1"; echo "removed link: $1"
     b=$(ls -d "$1".bak-* 2>/dev/null | tail -1); [ -n "$b" ] && { run mv "$b" "$1"; echo "restored: $b"; }
   done
+  [ -L "$HOME/.config/neongrid/os" ] && { run rm "$HOME/.config/neongrid/os"; echo "removed link: ~/.config/neongrid/os"; }
   if [ -L "$HOME/.zshrc" ]; then
     run rm "$HOME/.zshrc"; echo "removed link: ~/.zshrc"
     b=$(ls -d "$HOME"/.zshrc.bak-* 2>/dev/null | tail -1); [ -n "$b" ] && { run mv "$b" "$HOME/.zshrc"; echo "restored: $b"; }
@@ -89,56 +88,25 @@ SUDO=$(command -v doas || command -v sudo) || die "need sudo or doas"
 say "Installing for: $OS   (dotfiles: $DOT)"
 [ $DRY = 1 ] && say "dry run — nothing will be changed"
 
+# Everything OS-specific lives in os/$OS/ (packages, system setup, platform.env, bin/ helpers)
+OSDIR="$DOT/os/$OS"
+. "$OSDIR/platform.env"
+
 # ---------- 1. packages ----------
-install_arch_packages() {
-  step "Arch packages (pacman)"
-  run $SUDO pacman -S --needed $(pkgs "$DOT/packages/arch.txt")
-
-  AUR=$(aur_pkgs)
-  [ -n "$AUR" ] || return 0
-  step "AUR packages: $AUR"
-  HELPER=$(command -v yay || command -v paru || true)
-  if [ -z "$HELPER" ]; then
-    ask "No AUR helper found. Build and install yay-bin?" || { say "skipping AUR packages"; return 0; }
-    run $SUDO pacman -S --needed base-devel git
-    TMP=$(mktemp -d)
-    run git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$TMP/yay-bin"
-    [ $DRY = 1 ] || (cd "$TMP/yay-bin" && makepkg -si --noconfirm)
-    rm -rf "$TMP"; HELPER=yay
-  fi
-  run $HELPER -S --needed $AUR
-}
-
-install_freebsd_packages() {
-  step "FreeBSD packages (pkg)"
-  run $SUDO pkg install -y $(pkgs "$DOT/packages/freebsd.txt")
+install_packages() {
+  step "Packages for $OS — os/$OS/packages.txt"
+  DRY=$DRY sh "$OSDIR/install-packages.sh"
 }
 
 # ---------- 2. system setup (login screen, services) ----------
-setup_arch_system() {
-  step "Login screen (ly) and services"
-  OTHER=$(systemctl is-enabled display-manager.service >/dev/null 2>&1 &&
-          basename "$(readlink -f /etc/systemd/system/display-manager.service)" || true)
-  if [ -n "$OTHER" ] && [ "$OTHER" != "ly.service" ]; then
-    ask "Another login manager ($OTHER) is enabled. Disable it so ly is used?" &&
-      run $SUDO systemctl disable "$OTHER"
-  fi
-  if systemctl list-unit-files 'ly@.service' >/dev/null 2>&1; then
-    run $SUDO systemctl disable getty@tty2.service 2>/dev/null || true
-    run $SUDO systemctl enable ly@tty2.service
+setup_system() {
+  step "System setup — os/$OS/setup.sh"
+  if [ "$OS" = freebsd ]; then
+    say "Timezone: set TZONE=Region/City to skip the menu"
+    run $SUDO env TZONE="${TZONE:-}" DISABLE_SLEEP="${DISABLE_SLEEP:-1}" sh "$OSDIR/setup.sh" "$(id -un)"
   else
-    run $SUDO systemctl enable ly.service
+    run $SUDO sh "$OSDIR/setup.sh"
   fi
-  for s in NetworkManager bluetooth; do
-    systemctl list-unit-files "$s.service" >/dev/null 2>&1 && run $SUDO systemctl enable "$s.service"
-  done
-  return 0
-}
-
-setup_freebsd_system() {
-  step "FreeBSD system setup (services, GPU driver, ly) — system/freebsd/setup.sh"
-  say "Timezone: set TZONE=Region/City to skip the menu"
-  run $SUDO env TZONE="${TZONE:-}" DISABLE_SLEEP="${DISABLE_SLEEP:-1}" sh "$DOT/system/freebsd/setup.sh" "$(id -un)"
 }
 
 # ---------- 3. link configs ----------
@@ -155,6 +123,8 @@ link_configs() {
   done
   link "$DOT/starship/starship.toml" "$HOME/.config/starship.toml"
   link "$DOT/zsh/zshrc" "$HOME/.zshrc"
+  run mkdir -p "$HOME/.config/neongrid"
+  link "$OSDIR" "$HOME/.config/neongrid/os"     # OS helpers used by the bar, power menu, autostart
 
   # Host-specific env (not tracked by git)
   if [ ! -f "$HOME/.config/hypr/session.env" ] && [ $DRY = 0 ]; then
@@ -173,9 +143,8 @@ ENV
 finish_setup() {
   step "Session entry, wallpapers, NumLock, shell"
   run $SUDO install -m 755 "$DOT/bin/hyprland-session" /usr/local/bin/hyprland-session
-  if [ "$OS" = freebsd ]; then SESS=/usr/local/share/wayland-sessions; else SESS=/usr/share/wayland-sessions; fi
-  run $SUDO mkdir -p "$SESS"
-  run $SUDO install -m 644 "$DOT/session/hyprland-neon.desktop" "$SESS/hyprland-neon.desktop"
+  run $SUDO mkdir -p "$SESSION_DIR"
+  run $SUDO install -m 644 "$DOT/session/hyprland-neon.desktop" "$SESSION_DIR/hyprland-neon.desktop"
   [ -d /usr/local/etc/ly/wayland-sessions ] &&
     run $SUDO install -m 644 "$DOT/session/hyprland-neon.desktop" /usr/local/etc/ly/wayland-sessions/
 
@@ -195,13 +164,8 @@ finish_setup() {
 # ---------- run ----------
 if [ $LINKS_ONLY = 1 ]; then link_configs; exit 0; fi
 
-if [ "$OS" = arch ]; then
-  if ask "1/5  Install packages (pacman + AUR)?"; then install_arch_packages; fi
-  if ask "2/5  Set up ly login screen and services?"; then setup_arch_system; fi
-else
-  if ask "1/5  Install packages (pkg)?"; then install_freebsd_packages; fi
-  if ask "2/5  Run FreeBSD system setup (needs reboot)?"; then setup_freebsd_system; fi
-fi
+if ask "1/5  Install packages ($( [ "$OS" = arch ] && echo "pacman + AUR" || echo pkg))?"; then install_packages; fi
+if ask "2/5  Run system setup: ly login screen and services$( [ "$OS" = freebsd ] && echo ", GPU driver (needs reboot)")?"; then setup_system; fi
 if ask "3/5  Link configs into ~/.config?"; then link_configs; fi
 if ask "4/5  Install session entry, wallpapers, shell?"; then finish_setup; fi
 if ask "5/5  Download extra wallpapers (Wallpaper-Bank, ~1 GB)?"; then

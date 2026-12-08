@@ -1,6 +1,7 @@
 -- ╔══════════════════════════════════════════════════════════════╗
 -- ║  NEON//GRID — Hyprland config (Lua, Hyprland >= 0.56)        ║
--- ║  Portable: FreeBSD + Arch. Host-specific bits live in        ║
+-- ║  Shared by Arch + FreeBSD; OS parts: ~/.config/neongrid/os.  ║
+-- ║  Host-specific bits live in                                  ║
 -- ║  ~/.config/hypr/session.env (read by hyprland-session).      ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
@@ -213,7 +214,7 @@ hl.bind(M .. " + Space",       hl.dsp.exec_cmd(menu))
 hl.bind(M .. " + E",           hl.dsp.exec_cmd(files))
 hl.bind(M .. " + B",           hl.dsp.exec_cmd("foot -T btop -e btop"))
 hl.bind(M .. " + M",           hl.dsp.exec_cmd("foot -T cmus -e cmus"))
-hl.bind(M .. " + A",           hl.dsp.exec_cmd("foot -T mixer -e ncpamixer"))
+hl.bind(M .. " + A",           hl.dsp.exec_cmd("foot -T mixer -e " .. HOME .. "/.config/neongrid/os/bin/mixer"))
 hl.bind(M .. " + C",           hl.dsp.exec_cmd("foot -T calcurse -e calcurse"))
 hl.bind(M .. " + R",           hl.dsp.exec_cmd("foot -T newsboat -e newsboat"))
 hl.bind(M .. " + N",           hl.dsp.exec_cmd("swaync-client -t -sw"))
@@ -225,7 +226,7 @@ hl.bind(M .. " + SHIFT + W",   hl.dsp.exec_cmd(SCRIPTS .. "/wallpaper.sh random"
 -- Session
 hl.bind(M .. " + L",           hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 hl.bind(M .. " + Escape",      hl.dsp.exec_cmd("wlogout -b 4 -p layer-shell"))
-hl.bind(M .. " + SHIFT + R",   hl.dsp.exec_cmd("hyprctl reload; pkill -SIGUSR2 waybar"))
+hl.bind(M .. " + SHIFT + R",   hl.dsp.exec_cmd("hyprctl reload; " .. HOME .. "/.config/waybar/scripts/bar.sh apply"))
 hl.bind(M .. " + SHIFT + E",   hl.dsp.exit())
 
 -- Window management
