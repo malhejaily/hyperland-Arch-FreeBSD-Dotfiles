@@ -5,6 +5,11 @@ STATE="${XDG_RUNTIME_DIR:-/tmp}/waybar-net-$(id -u)"
 $("$HOME/.config/neongrid/os/bin/net-info" 2>/dev/null)
 IN
 [ -z "$IF" ] && { echo '{"text":"󰤭  offline","class":"offline","tooltip":"No default route"}'; exit 0; }
+# Joined a network but no address / route yet (DHCP still running)
+if [ -z "$IP" ]; then
+  printf '{"text":"󰤩  connecting…","class":"connecting","tooltip":"%s %s\\nWaiting for an IP address (DHCP)"}\n' "$IF" "${SSID:+($SSID)}"
+  exit 0
+fi
 
 NOW=$(date +%s)
 if [ -f "$STATE" ]; then read -r PT PRX PTX < "$STATE"; else PT=$NOW PRX=$RX PTX=$TX; fi

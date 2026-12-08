@@ -332,6 +332,8 @@ git checkout main               # … or go back to the latest
   secured ones. Pick one, type the password, and it connects and remembers it (only the derived
   key is stored, not the password). *Forget a saved network…* removes one. Uses `wpa_cli`; the
   installer adds `update_config=1` to `/etc/wpa_supplicant.conf` so new networks can be saved.
+  The network you pick last gets the highest priority. FreeBSD's Wi‑Fi driver doesn't see 6 GHz
+  and only some 5 GHz channels — if a phone hotspot doesn't appear, switch it to 2.4 GHz.
 - **Sound output:** FreeBSD sends sound to one device at a time (`hw.snd.default_unit`).
   Right-click the volume icon → *Sound output…* to switch (headset, rear/front jack, HDMI);
   it moves what's playing and remembers the choice. A USB headset plugged in after login

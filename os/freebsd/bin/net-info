@@ -1,8 +1,15 @@
 #!/bin/sh
 # Default-route interface, one value per line: IF, RX bytes, TX bytes, IPv4, Wi-Fi SSID
-IF=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')
+IF=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}'); ROUTED=$IF
+# No default route yet (e.g. just joined a network, DHCP still running): report an associated
+# Wi-Fi interface anyway — net.sh shows "connecting…" when it has no IP / route
+[ -n "$IF" ] || for i in $(ifconfig -l); do
+  case $i in wlan*) ifconfig "$i" | grep -q 'status: associated' && { IF=$i; break; } ;; esac
+done
 [ -n "$IF" ] || exit 1
 echo "$IF"
 netstat -ibn -I "$IF" | awk 'NR==2{print $8; print $11}'
-ifconfig "$IF" 2>/dev/null | awk '/inet /{print $2; exit}'
+# IPv4 only once there's a default route (empty = still connecting)
+IP=""; [ -n "$ROUTED" ] && IP=$(ifconfig "$IF" 2>/dev/null | awk '/inet /{print $2; exit}')
+echo "$IP"
 ifconfig "$IF" 2>/dev/null | sed -n 's/^[[:space:]]*ssid \(.*\) channel .*/\1/p' | head -1

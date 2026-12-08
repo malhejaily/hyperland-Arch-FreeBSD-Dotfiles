@@ -37,15 +37,36 @@ wait_connected() { # up to 20 s
   i=0; while [ $i -lt 40 ]; do [ "$(state)" = COMPLETED ] && [ "$(cur_ssid)" = "$1" ] && return 0; sleep 0.5; i=$((i+1)); done
   return 1
 }
+prefer() { # prefer ID — give the chosen network the highest priority, so wpa_supplicant doesn't
+  # roam back to another saved network with the same priority and a stronger signal
+  max=0
+  for i in $($W list_networks | awk -F'\t' 'NR > 1 {print $1}'); do
+    p=$($W get_network "$i" priority 2>/dev/null); case "$p" in ''|*[!0-9]*) p=0 ;; esac
+    [ "$i" != "$1" ] && [ "$p" -gt "$max" ] && max=$p
+  done
+  $W set_network "$1" priority $((max + 1)) >/dev/null
+}
+ip_now() { ifconfig "$IF" 2>/dev/null | awk '/inet /{print $2; exit}'; }
+wait_ip() { # wait_ip OLD_IP — up to 25 s for DHCP to hand out an address (FreeBSD's dhclient is slow)
+  i=0; while [ $i -lt 50 ]; do
+    n=$(ip_now); [ -n "$n" ] && [ "$n" != "$1" ] && route -n get default >/dev/null 2>&1 && { echo "$n"; return 0; }
+    sleep 0.5; i=$((i+1)); done
+  return 1
+}
+done_msg() { # done_msg NAME OLD_IP
+  if NEW=$(wait_ip "$2"); then notify-send -i network-wireless "Wi-Fi" "Connected to $1 — IP $NEW"
+  else notify-send -i network-wireless "Wi-Fi" "Connected to $1, but no IP address yet (DHCP is slow or failing)"; fi
+}
 save() { $W enable_network all >/dev/null; $W save_config >/dev/null 2>&1 ||
   notify-send "Wi-Fi" "Connected, but couldn't save it (add update_config=1 to /etc/wpa_supplicant.conf)"; }
 
 connect() { # connect SSID FLAGS
   SSID=$1; FLAGS=$2; NAME=$(dec "$SSID")
-  ID=$(known_id "$SSID")
+  ID=$(known_id "$SSID"); OLDIP=$(ip_now)
   if [ -n "$ID" ]; then                                   # saved network: just switch
-    $W select_network "$ID" >/dev/null
-    if wait_connected "$SSID"; then save; notify-send -i network-wireless "Wi-Fi" "Connected to $NAME"
+    prefer "$ID"; $W select_network "$ID" >/dev/null
+    notify-send -i network-wireless "Wi-Fi" "Connecting to $NAME…"
+    if wait_connected "$SSID"; then save; done_msg "$NAME" "$OLDIP"
     else $W enable_network all >/dev/null; notify-send -i network-wireless-offline "Wi-Fi" "Couldn't connect to $NAME"; fi
     return
   fi
@@ -69,11 +90,11 @@ connect() { # connect SSID FLAGS
       notify-send "Wi-Fi" "$NAME uses WEP or enterprise login — not supported by this menu"; return ;;
     *) $W set_network "$ID" key_mgmt NONE >/dev/null ;;
   esac
-  $W set_network "$ID" priority 5 >/dev/null
+  prefer "$ID"
   $W select_network "$ID" >/dev/null
   notify-send -i network-wireless "Wi-Fi" "Connecting to $NAME…"
   if wait_connected "$SSID"; then
-    save; notify-send -i network-wireless "Wi-Fi" "Connected to $NAME (saved)"
+    save; done_msg "$NAME (saved)" "$OLDIP"
   else
     $W remove_network "$ID" >/dev/null; $W enable_network all >/dev/null; $W reassociate >/dev/null
     notify-send -i network-wireless-offline "Wi-Fi" "Couldn't connect to $NAME — wrong password?"

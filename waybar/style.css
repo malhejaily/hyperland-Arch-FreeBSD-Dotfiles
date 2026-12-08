@@ -73,6 +73,8 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #custom-cputemp { color: #39ff88; text-shadow: 0 0 6px rgba(57, 255, 136, 0.7); }
 #custom-gputemp { color: #4d7cff; text-shadow: 0 0 6px rgba(77, 124, 255, 0.7); }
 #custom-net     { color: #00e5ff; }
+#custom-net.connecting { color: #ffb000; text-shadow: 0 0 8px rgba(255, 176, 0, 0.8); }
+#custom-net.offline    { color: #5c7a8a; text-shadow: none; }
 #pulseaudio     { color: #ff2bd6; text-shadow: 0 0 6px rgba(255, 43, 214, 0.7); }
 #pulseaudio.muted { color: #5c7a8a; text-shadow: none; }
 #custom-notifications { color: #ffb000; }

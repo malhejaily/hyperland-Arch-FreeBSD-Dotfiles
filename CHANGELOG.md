@@ -11,6 +11,19 @@ Check your version with `./install.sh --version` (or `cat VERSION`). Each versio
 
 ---
 
+## [2.2.1] — 2026-12-08
+### Fixed
+- **Wi‑Fi menu: the network you pick now sticks.** It gets the highest priority; before, two
+  saved networks had the same priority and wpa_supplicant kept roaming back to the stronger one.
+- The menu waits for an IP address (FreeBSD's DHCP can take ~10 s) and shows it in the
+  "Connected" notification.
+- The bar shows **connecting…** (amber) instead of *offline* while Wi‑Fi is joined but has no
+  address yet.
+
+### Notes
+- FreeBSD's `iwlwifi` driver doesn't see 6 GHz and only some 5 GHz channels (36–48, 149–161).
+  If a phone hotspot doesn't show up, set it to 2.4 GHz ("Maximize Compatibility" on iPhone).
+
 ## [2.2.0] — 2026-12-08
 ### Added
 - **Wi‑Fi menu (FreeBSD):** click the network icon, right-click → *Wi‑Fi networks…*, or
