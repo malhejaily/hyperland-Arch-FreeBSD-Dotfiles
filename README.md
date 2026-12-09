@@ -1,3 +1,12 @@
+> ## ⚠️ This repository has moved and is archived
+> NEON//GRID now has a separate repository for each system:
+>
+> - **Arch Linux:** https://github.com/malhejaily/neongrid-hyprland-arch
+> - **FreeBSD:** https://github.com/malhejaily/neongrid-hyprland-freebsd
+>
+> This repo stays read-only at version 2.2.2. To switch, see *Moving from the combined repo* in
+> the new README.
+
 # NEON//GRID — Hyprland dotfiles for Arch Linux & FreeBSD
 
 A sci-fi themed, keyboard-first [Hyprland](https://hyprland.org) desktop: neon cyan/magenta look,
